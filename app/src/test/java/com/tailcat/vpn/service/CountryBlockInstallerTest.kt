@@ -51,7 +51,7 @@ class CountryBlockInstallerTest {
         val failure = assertThrows(PermanentStartFailure::class.java) {
             CountryBlockInstaller.install(setOf("CN"), "1.1.1.1", missing, engine::set)
         }
-        assertTrue(failure.message!!.contains("Blocked-country data"))
+        assertTrue(failure.message!!.contains("国家屏蔽数据"))
         // Calling the engine with an empty list here would silently connect unfiltered.
         assertTrue("the engine must not be called", engine.calls.isEmpty())
     }

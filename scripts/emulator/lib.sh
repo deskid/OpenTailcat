@@ -38,10 +38,23 @@ tap_node() {
   adb shell input tap $(( (x1 + x2) / 2 )) "$y"
 }
 
-# tunnel_state prints the status label on the home screen (CONNECTED,
-# RECONNECTING..., DEGRADED • ..., TAP TO CONNECT, ...), or nothing.
 tunnel_state() {
-  ui_nodes | sed -n -E 's/^[^|]*\| ((CONNECTED|CONNECTING|DISCONNECTED|RECONNECTING|DEGRADED|TAP TO CONNECT)[^|]*) \|.*/\1/p' | head -1 || true
+  local nodes
+  if [ "$#" -gt 0 ]; then nodes=$1; else nodes=$(ui_nodes || true); fi
+  printf '%s\n' "$nodes" | LC_ALL=C awk -F '|' '
+    {
+      text = $2
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", text)
+      if (text == "已连接" || text == "CONNECTED") state = "CONNECTED"
+      else if (text ~ /^(正在建立连接|ESTABLISHING TUNNEL|CONNECTING)/) state = "CONNECTING"
+      else if (text ~ /^(正在重新连接|RECONNECTING)/) state = "RECONNECTING"
+      else if (text ~ /^(连接异常，网关无响应|DEGRADED)/) state = "DEGRADED"
+      else if (text ~ /^(离线，网络不可用|OFFLINE)/) state = "OFFLINE"
+      else if (text ~ /^(引擎不可用，VPN 已停用|ENGINE UNAVAILABLE|ENGINE REQUIRED)/) state = "ENGINE_UNAVAILABLE"
+      else if (text ~ /^(准备连接|READY TO CONNECT|TAP TO CONNECT|DISCONNECTED)$/) state = "DISCONNECTED"
+      if (state != "") { print state; exit }
+    }
+  '
 }
 
 # app_uid prints the Linux uid of the installed app.

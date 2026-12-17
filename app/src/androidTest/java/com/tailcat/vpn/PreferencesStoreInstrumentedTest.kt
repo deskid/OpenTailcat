@@ -56,16 +56,23 @@ class PreferencesStoreInstrumentedTest {
         assertEquals("p1", store.activeProfileId)
         assertTrue(store.vpnWanted)
         assertEquals(1400, store.defaultMtu)
-        assertEquals(setOf("com.example.a", "com.example.b"), store.splitTunnelExcludedApps)
+        assertEquals(emptySet<String>(), store.splitTunnelIncludedApps)
         assertFalse("the old store must be deleted after migration", prefsFile(ENCRYPTED).exists())
 
         val raw = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
             .getString("key_saved_profiles", null)
         assertFalse("the token must not be stored in plaintext", raw.orEmpty().contains("tcTEST"))
 
+        val included = setOf("com.example.c", "com.example.d")
+        store.splitTunnelIncludedApps = included
+
         val reopened = open()
         assertEquals(PROFILES, reopened.savedProfilesJson)
         assertEquals(1400, reopened.defaultMtu)
+        assertEquals(included, reopened.splitTunnelIncludedApps)
+
+        reopened.splitTunnelIncludedApps = emptySet()
+        assertEquals(emptySet<String>(), open().splitTunnelIncludedApps)
     }
 
     @Test

@@ -94,7 +94,7 @@ class CountryRanges(private val open: () -> InputStream) {
                         number++
                         if (line.isEmpty() || line[0] == '#') continue
                         if (!isCodeLine(line)) {
-                            throw CountryRangesException("Country data line $number is malformed")
+                            throw CountryRangesException("国家数据第 $number 行格式无效")
                         }
                         block(line.substring(0, CODE_LENGTH), line)
                     }
@@ -103,7 +103,7 @@ class CountryRanges(private val open: () -> InputStream) {
         } catch (e: CountryRangesException) {
             throw e
         } catch (e: IOException) {
-            throw CountryRangesException("Country data could not be read", e)
+            throw CountryRangesException("无法读取国家数据", e)
         }
     }
 

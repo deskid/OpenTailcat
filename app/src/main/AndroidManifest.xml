@@ -11,8 +11,6 @@
     <!-- Held only while this phone is sharing its connection, with a timeout. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Full package enumeration for split-tunnel exclusions; a VPN app is a
-         permitted use of this normal-level permission. -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />

@@ -1,14 +1,16 @@
 # Privacy Policy for OpenTailcat
 
-**Last updated:** November 27, 2026
+**Last updated:** 2026-12-04
 
 OpenTailcat has no accounts, ads, analytics SDKs, remote crash reporting, or hosted control plane. This policy describes the behavior of the current source tree. See [README.md](README.md#project-status) for development-preview limitations.
 
 ## Data stored on your device
 
-OpenTailcat stores gateway profile names, `tc…` connection tokens, the active profile selection, default MTU/DNS settings, debug logging toggle, split-tunnel excluded package names, and the country codes you choose to block locally.
+OpenTailcat stores gateway profile names, `tc…` connection tokens, the active profile selection, default MTU/DNS settings, debug logging toggle, split-tunnel selected package names, and the country codes you choose to block locally.
 
 All preferences are encrypted value-by-value with AES-256-GCM using a non-exportable key in Android Keystore. Older plaintext or legacy encrypted preference files from previous versions are migrated once and removed. Android cloud backup and device-to-device data transfer are disabled in the app manifest.
+
+Old split-tunnel exclusion lists remain encrypted locally but no longer affect routing. They are not converted into the new allowlist; after upgrading, select apps again in **Settings > Apps**.
 
 Saved profile tokens can be shown as a QR code (`FLAG_SECURE` enabled) and imported from an image picked through Android's system picker. Decoding happens in memory on the device via ZXing; no image or token is sent to an external app or server, and OpenTailcat does not request camera permission.
 
@@ -20,7 +22,7 @@ OpenTailcat makes network connections only for the features below:
 
 - **Device public IP readout:** on app launch, disconnect, or manual refresh (while disconnected), the app queries `https://1.1.1.1/cdn-cgi/trace` (TLS-pinned) over normal Android HTTP sockets to display your public IP and country.
 - **Gateway tunnel & probes:** connecting to a gateway contacts the gateway peer and its DERP relay(s). When a token does not embed a custom DERP map, the engine fetches `https://tailcat.dev/derpmap.json` and resolves relay hostnames through Android's DNS servers on protected sockets. During connection setup and health monitoring, the engine probes through the gateway to verify UDP forwarding (STUN to `162.159.207.0:3478` and `74.125.250.129:19302`), IPv6 WAN reachability (TLS-pinned to `[2606:4700:4700::1111]:443`), and tunnel exit IP (TLS-pinned `https://1.1.1.1/cdn-cgi/trace` via `Client.DialTCP`).
-- **Tunneled traffic and DNS:** while connected, captured device traffic and DNS queries go through the WireGuard tunnel to your gateway under the profile's DNS policy. If you enable the country filter, destinations are matched on the device against a bundled snapshot of the regional internet registries' delegation data; no destination or country lookup is sent anywhere.
+- **Tunneled traffic and DNS:** while connected, traffic and DNS queries from selected apps and OpenTailcat go through the WireGuard tunnel to your gateway under the profile's DNS policy. If you enable the country filter, destinations are matched on the device against a bundled snapshot of the regional internet registries' delegation data; no destination or country lookup is sent anywhere.
 - **Speed test (on demand):** when connected, the speed test resolves `speed.cloudflare.com` over TCP to `1.1.1.1:53` and tests against `1.1.1.1` / `speed.cloudflare.com` (TLS-pinned) through `Client.DialTCP`. When not connected, it uses normal Android HTTP sockets (following your device's active routes: your physical network if the VPN is off, or the TUN if a VPN interface is up). The UI labels which path was used.
 - **In-app updates (`github` flavor only):** tapping Check for update queries the GitHub Releases API, and tapping Download fetches the APK from GitHub release-asset hosts. The `fdroid` flavor contains no updater code.
 - **Share this phone (exit node):** when enabled, the phone connects to the nearest public DERP region (fetching `https://tailcat.dev/derpmap.json`) or to a custom relay hostname you enter. Outbound connections are opened from your phone to whatever Internet destinations approved guests request.
@@ -31,7 +33,9 @@ Your gateway operator, relay servers, Cloudflare, and GitHub receive standard ne
 
 Traffic between OpenTailcat and your gateway is WireGuard-encrypted. DERP relays see encrypted transport packets and connection metadata. Your gateway decrypts exit traffic and can observe it like any VPN server.
 
-Apps checked in split-tunnel settings bypass the VPN directly over your device's network. OpenTailcat does not exclude its own UID from the VPN: only native WireGuard/Magicsock/DERP transport sockets are protected via `VpnService.protect`, while ordinary app HTTP requests follow Android's routing table.
+Only apps selected in **Settings > Apps** and OpenTailcat itself use the VPN. Android routes apps sharing a UID together. At least one installed app must be selected before connecting, and list changes apply on the next connection. Unselected apps use your device's network directly unless Android's **Block connections without VPN** is enabled, which blocks their network access.
+
+OpenTailcat always includes its own UID in the VPN: only native WireGuard/Magicsock/DERP transport sockets are protected via `VpnService.protect`, while ordinary app HTTP requests follow Android's routing table.
 
 ## Sharing this phone (exit node)
 
@@ -55,7 +59,7 @@ You are responsible for traffic sent through your connection, so share only with
 - `WAKE_LOCK`: keep the CPU awake while sharing (timed or renewed chunks, released on stop).
 - `POST_NOTIFICATIONS`: show VPN and sharing status notifications on Android 13+.
 - `BIND_VPN_SERVICE`: required by Android for `VpnService`.
-- `QUERY_ALL_PACKAGES`: list installed apps locally for the split-tunnel exclusion screen.
+- `QUERY_ALL_PACKAGES`: list installed apps locally for the VPN allowlist screen.
 - `REQUEST_INSTALL_PACKAGES` (`github` flavor only): hand verified downloaded update APKs to Android's package installer.
 
 OpenTailcat does not request camera, location, contacts, storage, or advertising permissions.

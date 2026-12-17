@@ -20,7 +20,7 @@ import com.tailcat.vpn.ui.theme.YellowWarning
 internal fun EngineStatusCard(engineAvailability: EngineAvailability) {
     SettingsCard(
         icon = Icons.Default.SettingsEthernet,
-        title = "Native tunnel engine"
+        title = "原生隧道引擎"
     ) {
         val color = if (engineAvailability.isAvailable) EmeraldConnected else RedDegraded
         Text(
@@ -33,15 +33,15 @@ internal fun EngineStatusCard(engineAvailability: EngineAvailability) {
         if (engineAvailability.testRouting) {
             Spacer(Modifier.height(6.dp))
             Text(
-                "Test-routing build: the data plane is enabled for connections. Physical leak " +
-                    "acceptance testing is still pending; this is not a production or leak-free claim.",
+                "测试路由版本：已启用数据转发，实机流量泄漏验收尚未完成。" +
+                    "此版本尚未达到正式使用标准，也不保证无流量泄漏。",
                 style = MaterialTheme.typography.bodySmall.copy(color = YellowWarning)
             )
         }
         if (!engineAvailability.isAvailable) {
             Spacer(Modifier.height(6.dp))
             Text(
-                "Connections remain disabled until a compatible engine library reports a working WireGuard and Magicsock data plane.",
+                "兼容的引擎确认 WireGuard 和 Magicsock 数据转发可用后，才能连接。",
                 style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
             )
         }

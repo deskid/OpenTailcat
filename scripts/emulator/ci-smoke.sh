@@ -24,9 +24,9 @@ for _ in $(seq 1 10); do
   fi
   # A slow CI emulator can show the launcher's own ANR over our activity.
   # Dismiss only that specific system dialog, then reopen the app.
-  if printf '%s\n' "$nodes" | grep -q "Pixel Launcher isn't responding"; then
+  if printf '%s\n' "$nodes" | grep -Eq "Pixel Launcher isn't responding|Pixel (Launcher|启动器).*无响应"; then
     echo "Closing stalled emulator launcher"
-    tap_node '\| Close app \|' || true
+    tap_node '\| (Close app|关闭应用) \|' || true
     adb shell am start -n "$PKG/.ui.MainActivity" >/dev/null
   fi
   sleep 2

@@ -26,7 +26,7 @@ import com.tailcat.vpn.ui.theme.TextSecondary
 @Composable
 internal fun AlwaysOnCard() {
     val context = LocalContext.current
-    SettingsCard(icon = Icons.Default.Security, title = "Always-on & kill switch") {
+    SettingsCard(icon = Icons.Default.Security, title = "始终开启与断网保护") {
         val alwaysOn by TailcatApplication.instance.tunnelController
             .alwaysOnStatus.collectAsStateWithLifecycle()
         Text(
@@ -41,10 +41,9 @@ internal fun AlwaysOnCard() {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Recommended: enable Always-on VPN and ‘Block connections without VPN’ (Android 8 or later). " +
-                "Without them, apps use the device network whenever the VPN is off or reconnecting; " +
-                "Connect still works. With lockdown enabled, Android blocks apps excluded from the " +
-                "tunnel from using the network at all.",
+            "建议开启“始终开启 VPN”和“阻止未使用 VPN 的连接”（Android 8 及以上）。" +
+                "未开启时，VPN 断开或重连期间，应用会直接使用本机网络；这不影响手动连接。" +
+                "开启断网保护后，Android 会阻止未加入应用白名单的应用联网。",
             style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary)
         )
         Spacer(Modifier.height(10.dp))
@@ -55,7 +54,7 @@ internal fun AlwaysOnCard() {
             modifier = Modifier.fillMaxWidth().height(40.dp)
         ) {
             Text(
-                "Open Android VPN settings",
+                "打开 Android VPN 设置",
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 softWrap = false

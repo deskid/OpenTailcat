@@ -57,9 +57,9 @@ object TrafficFormat {
     fun connectedNotificationContent(metrics: NetworkMetrics): String {
         val rttSuffix = if (metrics.rttLatencyMs > 0) " (${metrics.rttLatencyMs}ms)" else ""
         val transportStr = when (metrics.transportType) {
-            TransportType.DIRECT_P2P -> "Direct P2P$rttSuffix"
-            TransportType.DERP_RELAY -> "DERP Relay #${metrics.derpRegionId ?: "?"}$rttSuffix"
-            TransportType.UNKNOWN -> "Establishing transport..."
+            TransportType.DIRECT_P2P -> "P2P 直连$rttSuffix"
+            TransportType.DERP_RELAY -> "DERP 中继 #${metrics.derpRegionId ?: "?"}$rttSuffix"
+            TransportType.UNKNOWN -> "正在建立传输连接…"
         }
         val down = formatRate(metrics.rxRateKbps)
         val up = formatRate(metrics.txRateKbps)

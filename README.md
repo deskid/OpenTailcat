@@ -1,6 +1,13 @@
-# OpenTailcat
+# OpenTailcat 中文白名单版
 
-Android app for [Tailcat](https://github.com/tailscale/tailcat) exit gateways. You can route your phone's traffic through a gateway you host (`tc…` token), or share your phone's connection as a gateway for another device. Everything runs peer-to-peer over WireGuard/Magicsock with DERP relay fallback, with no accounts or hosted control plane.
+[下载 APK](https://github.com/deskid/OpenTailcat/releases/download/v1.8.5-zh.1/OpenTailcat-1.8.5-zh-CN-universal-release.apk) ｜ [Orca 远程连接指南](docs/Orca-zh-CN.md) ｜ [发布说明与校验文件](https://github.com/deskid/OpenTailcat/releases/tag/v1.8.5-zh.1)
+
+基于 [OpenTailcat v1.8.5](https://github.com/OmarAlaaeldein/OpenTailcat/tree/v1.8.5) 修改，提供中文界面、按应用放行和应用搜索改进。在「设置 → 应用」勾选希望走 VPN 的应用，至少选一个，修改后重新连接。只让 Orca 通过网关时，只勾选 Orca。
+
+此分叉使用独立开发证书签名。请从本仓库 Releases 获取更新。下方英文介绍和截图沿用上游资料，安装本分叉请使用上方链接。
+
+
+Android app for [Tailcat](https://github.com/tailscale/tailcat) exit gateways. You can route selected apps' traffic through a gateway you host (`tc…` token), or share your phone's connection as a gateway for another device. Everything runs peer-to-peer over WireGuard/Magicsock with DERP relay fallback, with no accounts or hosted control plane.
 
 Independent community project, not affiliated with Tailscale Inc.
 
@@ -16,13 +23,13 @@ Independent community project, not affiliated with Tailscale Inc.
 
 ## Client mode
 
-Paste a `tc…` token or import a QR image to pair a gateway. OpenTailcat establishes a WireGuard tunnel to the gateway, terminates captured TUN packets in a userspace TCP/IP stack (gVisor), and forwards IPv4/IPv6 TCP, UDP, and DNS over the tunnel.
+Paste a `tc…` token or import a QR image to pair a gateway, then select at least one installed app in **Settings > Apps** before connecting. OpenTailcat establishes a WireGuard tunnel to the gateway, terminates captured TUN packets in a userspace TCP/IP stack (gVisor), and forwards IPv4/IPv6 TCP, UDP, and DNS over the tunnel.
 
 What's included:
 
 - Multiple saved gateway profiles, each with its own DNS resolver, DNS policy (profile resolver or forced resolver), and MTU (1280–1500).
 - Token pairing via paste or on-device QR image import (uses Android's image picker and ZXing in memory, no camera permission), plus QR display for saved profiles.
-- Per-app split tunneling (excluded apps bypass the VPN).
+- Per-app VPN allowlist: selected apps and OpenTailcat use the VPN. Apps sharing a UID are routed together. List changes apply on the next connection.
 - Optional country filter: refuse tunnel connections to IP ranges allocated to countries you select, using a bundled offline snapshot of the regional internet registries' delegation data. It is best effort: CDN, anycast, and cloud ranges follow their operator's registered country, not where a server physically runs.
 - Live stats: RTT, jitter, direct vs. DERP relay region, traffic counters, and tunnel exit IP.
 - Built-in speed test (runs through `Client.DialTCP` when connected, or over normal device routes when disconnected, with the path labelled on screen).
@@ -57,9 +64,12 @@ Things to keep in mind when sharing:
    - Emulators: `OpenTailcat-<version>-x86_64.apk`
 2. Verify against `OpenTailcat-<version>-SHA256SUMS.txt` if you want, then install.
 3. Open the app, open the gateway selector, choose **Add another gateway**, and paste or import the token.
-4. For the client VPN, turning on **Always-on VPN** and **Block connections without VPN** in Android settings is recommended.
+4. Open **Settings > Apps**, select at least one installed app to use the VPN, then connect.
+5. For connection protection, enable **Always-on VPN** and **Block connections without VPN** in Android settings. This also blocks unselected apps from using the network.
 
 Pre-1.0/preview builds are signed with the development key; see [docs/signing.md](docs/signing.md) if Android refuses an upgrade from a very old install.
+
+After upgrading from an exclusion list, select apps again in **Settings > Apps**. The old blacklist is not converted into a whitelist.
 
 ## Privacy
 
@@ -81,7 +91,7 @@ OpenTailcat is a development preview (`testRouting: true`). It connects and pass
 - Physical dual-capture leak testing on ARM64 and real-device roaming/doze validation are still open.
 - Release APKs currently use the development signing key.
 - Reconnects briefly drop the TUN between attempts unless Android's Always-on lockdown ("Block connections without VPN") is enabled.
-- Split-tunnel apps bypass the VPN, the country filter is best effort (registry allocation data, not a geolocation lookup), and the gateway operator can see decrypted exit traffic.
+- Unselected apps use the device network unless Android's lockdown blocks them. The country filter is best effort (registry allocation data, not a geolocation lookup), and the gateway operator can see decrypted exit traffic.
 - **Share this phone** has been tested on an emulator host with a physical guest phone over mobile data, but long-session battery/heat behavior and physical-phone hosting haven't been measured yet. The host also cannot cryptographically verify which person is behind a pending device key, so only approve devices you expect.
 
 See [AGENTS.md](AGENTS.md) for architecture, invariants, and the full list of open work.

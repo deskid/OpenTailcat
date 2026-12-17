@@ -134,10 +134,10 @@ fun ShareScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("Share this phone", color = TextPrimary) },
+                title = { Text("共享本机网络", color = TextPrimary) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = TextPrimary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -161,7 +161,7 @@ fun ShareScreen(
                     blockedReason = when {
                         !viewModel.availability.isAvailable -> viewModel.availability.message
                         tunnelState != TunnelState.DISCONNECTED ->
-                            "Disconnect the VPN first. Sharing and the VPN cannot run simultaneously."
+                            "请先断开 VPN。共享网络和 VPN 不能同时运行。"
                         else -> null
                     },
                     onDuration = viewModel::selectDuration,
@@ -191,7 +191,7 @@ fun ShareScreen(
                     onDeny = viewModel::deny,
                     onRevoke = viewModel::revoke,
                     onStop = viewModel::stop,
-                    onCopied = { scope.launch { snackbar.showSnackbar("Code copied to clipboard") } }
+                    onCopied = { scope.launch { snackbar.showSnackbar("连接码已复制到剪贴板") } }
                 )
                 is ExitNodeUiState.Ended -> EndedContent(s.message, viewModel::acknowledgeEnded)
             }
@@ -216,48 +216,48 @@ private fun SetupContent(
     onStart: () -> Unit
 ) {
     Card {
-        Text("Share this phone's internet connection", style = MaterialTheme.typography.titleMedium)
+        Text("共享本机网络", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(6.dp))
         Text(
-            "Guests scan a code, and their traffic exits through this phone. Destinations see " +
-                "this phone's IP address, and guest traffic uses this phone's data plan and battery.",
+            "访客扫描连接码后，网络流量会通过本机转发。网站和服务会看到" +
+                "本机的 IP 地址，并消耗本机流量和电量。",
             style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary)
         )
     }
 
     Card {
-        Eyebrow("HOW LONG")
+        Eyebrow("共享时长")
         Spacer(Modifier.height(8.dp))
         DurationChoices(duration, onDuration)
         Spacer(Modifier.height(4.dp))
         Text(
             if (duration.isTimed) {
-                "The code expires when the selected time elapses, and sharing stops automatically."
+                "到达设定时间后，连接码失效，共享自动停止。"
             } else {
-                "Sharing continues until Stop sharing is selected. It also ends if Android closes " +
-                    "the app, after which the code is invalid. Each new device still requires approval."
+                "共享会持续到你选择“停止共享”。如果 Android 关闭应用，共享也会停止，" +
+                    "连接码随之失效。每台新设备仍需你批准。"
             },
             style = MaterialTheme.typography.bodySmall.copy(color = TextMuted)
         )
     }
 
     Card {
-        Eyebrow("WHO CAN CONNECT")
+        Eyebrow("连接权限")
         Spacer(Modifier.height(4.dp))
         AdmissionOption(
             selected = admission == ExitNodeAdmission.APPROVAL,
-            title = "Approve each device",
-            body = "New devices remain pending until approved. A leaked code alone is not sufficient.",
+            title = "逐台批准",
+            body = "新设备需等待你批准。仅有连接码无法直接连接。",
             recommended = true,
             onClick = { onAdmission(ExitNodeAdmission.APPROVAL) }
         )
         AdmissionOption(
             selected = admission == ExitNodeAdmission.OPEN,
-            title = "No approval required",
+            title = "无需批准",
             body = if (duration.isTimed) {
-                "No approval step. Anyone with the code can connect until it expires."
+                "连接码有效期内，任何持有连接码的人都能连接。"
             } else {
-                "Requires a time limit so a leaked code cannot be used indefinitely."
+                "必须设定时限，避免泄露的连接码被长期使用。"
             },
             recommended = false,
             enabled = duration.isTimed,
@@ -274,9 +274,9 @@ private fun SetupContent(
     )
 
     Text(
-        "Keep the screen on or the device charging. If Always-on VPN with " +
-            "\u2018Block connections without VPN\u2019 is enabled, disable it while sharing; Android would " +
-            "otherwise block this app's own connection.",
+        "请保持亮屏或为设备充电。若已启用“始终开启 VPN”和" +
+            "“阻止未使用 VPN 的连接”，请在共享期间关闭这些设置；否则 Android 会" +
+            "阻止本应用联网。",
         style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
         modifier = Modifier.padding(horizontal = 4.dp)
     )
@@ -289,7 +289,7 @@ private fun SetupContent(
         colors = TailcatButtons.filled(),
         modifier = Modifier.fillMaxWidth().height(52.dp)
     ) {
-        Text("Start sharing", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+        Text("开始共享", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
     }
 }
 
@@ -311,24 +311,24 @@ private fun RelayCard(
     val stunOk = relay.stunPort.toIntOrNull()?.let { it in 1..65535 } == true
 
     Card {
-        Eyebrow("RELAY")
+        Eyebrow("中继")
         Spacer(Modifier.height(4.dp))
         Text(
-            "Guests reach this phone through a relay. Automatic selects the nearest public relay; " +
-                "a custom relay keeps that traffic on an operator-controlled server.",
+            "访客通过中继连接本机。自动模式选择延迟最低的公共中继；" +
+                "自定义模式使用你指定的中继服务器。",
             style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
         )
         AdmissionOption(
             selected = !relay.enabled,
-            title = "Automatic",
-            body = "Nearest public relay, selected by measured latency. Works on any network.",
+            title = "自动",
+            body = "根据实测延迟选择公共中继，适用于各种网络。",
             recommended = true,
             onClick = { onEnabled(false) }
         )
         AdmissionOption(
             selected = relay.enabled,
-            title = "Custom relay",
-            body = "The relay must be reachable by guests and serve a valid TLS certificate for its host name.",
+            title = "自定义中继",
+            body = "访客必须能访问中继，且中继须使用与域名匹配的有效 TLS 证书。",
             recommended = false,
             onClick = { onEnabled(true) }
         )
@@ -337,7 +337,7 @@ private fun RelayCard(
             OutlinedTextField(
                 value = relay.hostname,
                 onValueChange = onHostname,
-                label = { Text("Relay host name") },
+                label = { Text("中继域名") },
                 placeholder = { Text("derp.example.com") },
                 singleLine = true,
                 isError = hostProblem != null,
@@ -349,7 +349,7 @@ private fun RelayCard(
                 OutlinedTextField(
                     value = relay.derpPort,
                     onValueChange = onDerpPort,
-                    label = { FieldLabel("DERP port") },
+                    label = { FieldLabel("DERP 端口") },
                     singleLine = true,
                     isError = !derpOk,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -358,7 +358,7 @@ private fun RelayCard(
                 OutlinedTextField(
                     value = relay.stunPort,
                     onValueChange = onStunPort,
-                    label = { FieldLabel("STUN port") },
+                    label = { FieldLabel("STUN 端口") },
                     singleLine = true,
                     isError = !stunOk,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -368,7 +368,7 @@ private fun RelayCard(
             Spacer(Modifier.height(6.dp))
             Text(
                 relay.problem
-                    ?: "The host name is embedded in the code, so guests need no additional configuration.",
+                    ?: "域名已包含在连接码中，访客无需额外配置。",
                 style = MaterialTheme.typography.bodySmall.copy(
                     color = if (relay.problem != null) RedDegraded else TextMuted
                 )
@@ -407,7 +407,7 @@ private fun AdmissionOption(
                 )
                 if (recommended) {
                     Spacer(Modifier.width(8.dp))
-                    Text("RECOMMENDED", style = TailcatText.Eyebrow.copy(color = EmeraldConnected))
+                    Text("推荐", style = TailcatText.Eyebrow.copy(color = EmeraldConnected))
                 }
             }
             Text(body, style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary))
@@ -421,7 +421,7 @@ private fun StartingContent() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(color = AccentCyan, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(12.dp))
-            Text("Starting. Connecting to a relay…", style = MaterialTheme.typography.bodyMedium)
+            Text("正在启动，连接中继…", style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -444,10 +444,10 @@ private fun SharingContent(
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
         Box(Modifier.size(8.dp).background(EmeraldConnected, CircleShape))
         Spacer(Modifier.width(10.dp))
-        Text("SHARING", style = TailcatText.Status.copy(color = EmeraldConnected))
+        Text("共享中", style = TailcatText.Status.copy(color = EmeraldConnected))
         Spacer(Modifier.weight(1f))
         Text(
-            if (expires == null) "no time limit" else "${formatRemaining((expires - now).coerceAtLeast(0))} left",
+            if (expires == null) "不限时" else "剩余 ${formatRemaining((expires - now).coerceAtLeast(0))}",
             style = TailcatText.Metric.copy(color = TextSecondary)
         )
     }
@@ -456,12 +456,12 @@ private fun SharingContent(
 
     if (stats.pending.isNotEmpty()) {
         Card(border = YellowWarning.copy(alpha = 0.5f)) {
-            Eyebrow("PENDING APPROVAL")
+            Eyebrow("等待批准")
             if (stats.suspiciousRequests) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "More than one device is requesting access. The code may have been shared. " +
-                        "Approve only recognized devices.",
+                    "有多台设备请求连接，连接码可能已被转发。" +
+                        "请只批准你认识的设备。",
                     style = MaterialTheme.typography.bodySmall.copy(color = YellowWarning)
                 )
             }
@@ -470,12 +470,12 @@ private fun SharingContent(
     }
 
     Card {
-        Eyebrow("DEVICES")
+        Eyebrow("设备")
         if (stats.guests.isEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(
-                if (stats.openAdmission) "No devices connected."
-                else "No approved devices. New devices appear above for approval.",
+                if (stats.openAdmission) "暂无设备连接。"
+                else "暂无已批准的设备。新设备会显示在上方，等待批准。",
                 style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary)
             )
         }
@@ -483,17 +483,17 @@ private fun SharingContent(
     }
 
     Card {
-        Eyebrow("TRAFFIC")
+        Eyebrow("流量")
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Stat("From guests", TrafficFormat.formatBytes(stats.bytesFromGuests))
-            Stat("To guests", TrafficFormat.formatBytes(stats.bytesToGuests))
-            Stat("Open flows", stats.activeFlows.toString())
+            Stat("访客上传", TrafficFormat.formatBytes(stats.bytesFromGuests))
+            Stat("访客下载", TrafficFormat.formatBytes(stats.bytesToGuests))
+            Stat("当前连接", stats.activeFlows.toString())
         }
         if (stats.policyRejections > 0) {
             Spacer(Modifier.height(8.dp))
             Text(
-                "${stats.policyRejections} blocked attempts to reach this phone or its network.",
+                "已阻止 ${stats.policyRejections} 次访问本机或本地网络的尝试。",
                 style = MaterialTheme.typography.bodySmall.copy(color = TextMuted)
             )
         }
@@ -504,10 +504,10 @@ private fun SharingContent(
         colors = ButtonDefaults.outlinedButtonColors(contentColor = RedDegraded),
         modifier = Modifier.fillMaxWidth().height(52.dp)
     ) {
-        Text("Stop sharing")
+        Text("停止共享")
     }
     Text(
-        "Stopping discards the session keys; this code cannot be reused.",
+        "停止共享后会销毁本次密钥，连接码无法再次使用。",
         style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
         modifier = Modifier.padding(horizontal = 4.dp)
     )
@@ -522,7 +522,7 @@ private fun CodeCard(token: String, openAdmission: Boolean, onCopied: () -> Unit
             if (matrix != null) {
                 QrMatrixCanvas(matrix, Modifier.size(248.dp))
             } else {
-                Text("The code is too large for a QR image. Use Copy.")
+                Text("连接码过长，无法生成二维码。请复制连接码。")
             }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = {
@@ -531,15 +531,15 @@ private fun CodeCard(token: String, openAdmission: Boolean, onCopied: () -> Unit
             }) {
                 Icon(Icons.Default.ContentCopy, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Copy code")
+                Text("复制连接码")
             }
         }
         Spacer(Modifier.height(10.dp))
         if (openAdmission) {
-            Notice("Anyone with this code can use this connection until it expires.", RedDegraded)
+            Notice("连接码有效期内，任何持有连接码的人都能使用本机网络。", RedDegraded)
         } else {
             Text(
-                "The guest scans this code. Their device then appears below for approval.",
+                "访客扫描连接码后，设备会显示在下方，等待你批准。",
                 style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
             )
         }
@@ -554,13 +554,13 @@ private fun PendingRow(device: PendingDevice, onApprove: (String) -> Unit, onDen
     ) {
         Column(Modifier.weight(1f)) {
             Text(deviceShortId(device.key), style = TailcatText.Metric)
-            Text("connection request", style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary))
+            Text("请求连接", style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary))
         }
-        TextButton(onClick = { onDeny(device.key) }) { Text("Deny", color = TextSecondary) }
+        TextButton(onClick = { onDeny(device.key) }) { Text("拒绝", color = TextSecondary) }
         Button(
             onClick = { onApprove(device.key) },
             colors = TailcatButtons.filled()
-        ) { Text("Approve") }
+        ) { Text("批准") }
     }
 }
 
@@ -574,14 +574,14 @@ private fun GuestRow(device: GuestDevice, onRevoke: (String) -> Unit) {
             Text(deviceShortId(device.key), style = TailcatText.Metric)
             Text(
                 when {
-                    device.flows == 0L -> "approved, no active connection"
-                    device.activeFlows > 0 -> "${device.activeFlows} open · ${TrafficFormat.formatBytes(device.totalBytes)}"
-                    else -> "idle · ${TrafficFormat.formatBytes(device.totalBytes)}"
+                    device.flows == 0L -> "已批准，暂无活动连接"
+                    device.activeFlows > 0 -> "${device.activeFlows} 个连接，${TrafficFormat.formatBytes(device.totalBytes)}"
+                    else -> "空闲，${TrafficFormat.formatBytes(device.totalBytes)}"
                 },
                 style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
             )
         }
-        TextButton(onClick = { onRevoke(device.key) }) { Text("Remove", color = RedDegraded) }
+        TextButton(onClick = { onRevoke(device.key) }) { Text("移除", color = RedDegraded) }
     }
 }
 
@@ -599,7 +599,7 @@ private fun EndedContent(message: String, onDone: () -> Unit) {
         Text(message, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(4.dp))
         Text(
-            "This code is no longer valid.",
+            "此连接码已失效。",
             style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary)
         )
     }
@@ -607,7 +607,7 @@ private fun EndedContent(message: String, onDone: () -> Unit) {
         onClick = onDone,
         colors = TailcatButtons.filled(),
         modifier = Modifier.fillMaxWidth().height(52.dp)
-    ) { Text("Close") }
+    ) { Text("关闭") }
 }
 
 /** Two fixed rows, so a narrower phone does not wrap one chip and stretch the next. */
@@ -700,7 +700,7 @@ internal fun formatRemaining(seconds: Long): String {
 /** Copies the code and, on Android 13+, asks the system not to show it in the clipboard preview. */
 private fun copySensitive(context: Context, token: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    val clip = ClipData.newPlainText("OpenTailcat sharing code", token)
+    val clip = ClipData.newPlainText("OpenTailcat 连接码", token)
     if (Build.VERSION.SDK_INT >= 33) {
         clip.description.extras = PersistableBundle().apply {
             putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)

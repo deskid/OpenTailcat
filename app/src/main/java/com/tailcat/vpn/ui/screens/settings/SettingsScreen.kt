@@ -45,6 +45,7 @@ import com.tailcat.vpn.ui.theme.TextPrimary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 private const val COUNTRIES_TAB = 2
 
@@ -70,7 +71,7 @@ fun SettingsScreen(onNavigateBack: () -> Unit = {}) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var mtuText by rememberSaveable { mutableStateOf(store.defaultMtu.toString()) }
     var dnsText by rememberSaveable { mutableStateOf(store.defaultDns) }
-    var excludedApps by remember { mutableStateOf(store.splitTunnelExcludedApps) }
+    var includedApps by remember { mutableStateOf(store.splitTunnelIncludedApps) }
     var appQuery by rememberSaveable { mutableStateOf("") }
     var debugMode by remember { mutableStateOf(store.debugMode) }
     var blockedCountries by remember { mutableStateOf(store.blockedCountries) }
@@ -80,12 +81,12 @@ fun SettingsScreen(onNavigateBack: () -> Unit = {}) {
     var countryLoad by remember { mutableStateOf<Result<List<CountryInfo>>?>(null) }
     LaunchedEffect(selectedTab) {
         if (selectedTab == COUNTRIES_TAB && countryLoad == null) {
-            countryLoad = withContext(Dispatchers.IO) { runCatching { app.countryRanges.countries() } }
+            countryLoad = withContext(Dispatchers.IO) {
+                runCatching { app.countryRanges.countries(Locale.SIMPLIFIED_CHINESE) }
+            }
         }
     }
 
-    // Every package installed for this user, not only apps with a launcher
-    // icon; headless/background apps must be selectable for exclusions.
     val installedApps by produceState<List<AppInfoItem>?>(initialValue = null, context) {
         value = withContext(Dispatchers.IO) {
             loadInstalledApps(context)
@@ -97,10 +98,10 @@ fun SettingsScreen(onNavigateBack: () -> Unit = {}) {
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Settings", color = TextPrimary) },
+                title = { Text("设置", color = TextPrimary) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = TextPrimary)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = TextPrimary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -120,17 +121,17 @@ fun SettingsScreen(onNavigateBack: () -> Unit = {}) {
                 Tab(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    text = { Text("Connection") }
+                    text = { Text("连接") }
                 )
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    text = { Text("Apps (${excludedApps.size})") }
+                    text = { Text("应用（${includedApps.size}）") }
                 )
                 Tab(
                     selected = selectedTab == COUNTRIES_TAB,
                     onClick = { selectedTab = COUNTRIES_TAB },
-                    text = { Text("Countries (${blockedCountries.size})") }
+                    text = { Text("国家（${blockedCountries.size}）") }
                 )
             }
 
@@ -185,15 +186,15 @@ fun SettingsScreen(onNavigateBack: () -> Unit = {}) {
                     }
                 )
             } else {
-                AppExclusionsTab(
+                AppAllowlistTab(
                     app = app,
                     installedApps = installedApps,
                     appQuery = appQuery,
                     onAppQueryChange = { appQuery = it },
-                    excludedApps = excludedApps,
-                    onExcludedAppsChange = { updated ->
-                        excludedApps = updated
-                        store.splitTunnelExcludedApps = updated
+                    includedApps = includedApps,
+                    onIncludedAppsChange = { updated ->
+                        includedApps = updated
+                        store.splitTunnelIncludedApps = updated
                     }
                 )
             }

@@ -16,11 +16,11 @@ class TunnelExitNode : NativeExitNode {
         check(availability.isAvailable) { availability.message }
         return call("startExitNode") { Engine.startExitNode(configJson(config)) }
             ?.takeIf { it.isNotBlank() }
-            ?: error("The sharing engine returned no code")
+            ?: error("共享引擎未返回连接码")
     }
 
     override fun statsJson(): String =
-        call("exitNodeStatsJSON") { Engine.exitNodeStatsJSON() } ?: error("The sharing engine returned no status")
+        call("exitNodeStatsJSON") { Engine.exitNodeStatsJSON() } ?: error("共享引擎未返回状态")
 
     override fun approve(deviceKey: String) = call("exitNodeApprove") { Engine.exitNodeApprove(deviceKey) }
 
@@ -35,26 +35,26 @@ class TunnelExitNode : NativeExitNode {
 
     private fun inspectAvailability(): EngineAvailability {
         if (runCatching { Engine.touch() }.isFailure) {
-            return EngineAvailability(false, "The native engine is not installed in this build")
+            return EngineAvailability(false, "此版本未安装原生引擎")
         }
         // A side-effect-free probe: an AAR without the exports throws a
         // LinkageError; one that has them answers (here, with "never started").
         return try {
             Engine.exitNodeStatsJSON()
-            EngineAvailability(true, "Sharing engine ready")
+            EngineAvailability(true, "共享引擎已就绪")
         } catch (_: LinkageError) {
-            EngineAvailability(false, "Sharing is not included in this build's native engine")
+            EngineAvailability(false, "此版本的原生引擎不支持共享网络")
         } catch (_: Exception) {
-            EngineAvailability(true, "Sharing engine ready")
+            EngineAvailability(true, "共享引擎已就绪")
         }
     }
 
     private inline fun <T> call(name: String, block: () -> T): T = try {
         block()
     } catch (error: LinkageError) {
-        throw IllegalStateException("The native engine is missing $name", error)
+        throw IllegalStateException("原生引擎缺少 $name", error)
     } catch (error: Exception) {
-        throw IllegalStateException(error.message ?: "The sharing engine failed", error)
+        throw IllegalStateException(error.message ?: "共享引擎操作失败", error)
     }
 
     companion object {

@@ -44,11 +44,11 @@ class SpeedTestEngine {
                 if (!isActive) return@withContext
                 val ping = if (viaGateway) {
                     runCatching { TailcatApplication.instance.tunnelEngine.measureTunnelPingMs() }
-                        .onFailure { lastPingError = it.message ?: "Tunnel ping failed" }
+                        .onFailure { lastPingError = "网关延迟测量失败：${it.message ?: "未知错误"}" }
                         .getOrDefault(-1L)
                 } else {
                     measureSinglePing().also { if (it <= 0L && lastPingError == null) {
-                        lastPingError = "Latency endpoint unreachable"
+                        lastPingError = "无法连接延迟测试服务"
                     } }
                 }
                 if (ping > 0) {
@@ -62,7 +62,7 @@ class SpeedTestEngine {
             }
 
             check(pingSamples.isNotEmpty()) {
-                lastPingError ?: "The latency endpoint did not respond"
+                lastPingError ?: "延迟测试服务未响应"
             }
             val finalPing = pingSamples.average().toLong()
             val jitter = if (pingSamples.size > 1) {
@@ -73,7 +73,7 @@ class SpeedTestEngine {
             }
 
             currentStage = SpeedTestStage.TESTING_DOWNLOAD
-            stageDetail = if (viaGateway) "gateway download via Client.DialTCP" else "device-route download"
+            stageDetail = if (viaGateway) "通过 Client.DialTCP 测量网关下载速度" else "通过本机路由测量下载速度"
             _testState.value = _testState.value.copy(
                 stage = SpeedTestStage.TESTING_DOWNLOAD,
                 pingMs = finalPing,
@@ -93,12 +93,12 @@ class SpeedTestEngine {
             }
             val downloadSpeed = if (viaGateway) {
                 runCatching { TailcatApplication.instance.tunnelEngine.measureTunnelDownloadMbps(onDownload) }
-                    .getOrElse { throw IllegalStateException(it.message ?: "Tunnel download failed", it) }
-                    .also { mbps -> check(mbps > 0.0) { "Download test returned no data" } }
+                    .getOrElse { throw IllegalStateException("网关下载测速失败：${it.message ?: "未知错误"}", it) }
+                    .also { mbps -> check(mbps > 0.0) { "下载测速未收到数据" } }
             } else measureDownloadSpeed(onDownload)
 
             currentStage = SpeedTestStage.TESTING_UPLOAD
-            stageDetail = if (viaGateway) "gateway upload via Client.DialTCP" else "device-route upload"
+            stageDetail = if (viaGateway) "通过 Client.DialTCP 测量网关上传速度" else "通过本机路由测量上传速度"
             _testState.value = _testState.value.copy(
                 stage = SpeedTestStage.TESTING_UPLOAD,
                 downloadMbps = downloadSpeed,
@@ -116,8 +116,8 @@ class SpeedTestEngine {
             }
             val uploadSpeed = if (viaGateway) {
                 runCatching { TailcatApplication.instance.tunnelEngine.measureTunnelUploadMbps(onUpload) }
-                    .getOrElse { throw IllegalStateException(it.message ?: "Tunnel upload failed", it) }
-                    .also { mbps -> check(mbps > 0.0) { "Upload test returned no data" } }
+                    .getOrElse { throw IllegalStateException("网关上传测速失败：${it.message ?: "未知错误"}", it) }
+                    .also { mbps -> check(mbps > 0.0) { "上传测速未发送数据" } }
             } else measureUploadSpeed(onUpload)
 
             // Stage 4: Completed
@@ -154,6 +154,7 @@ class SpeedTestEngine {
             throw error
         } catch (e: Exception) {
             val failed = currentStage
+            val message = "测速失败：${e.message ?: "未知错误"}"
             val metrics = snapshotMetrics(viaGateway)
             val tunnel = if (!viaGateway && initialTunnel == TunnelState.DISCONNECTED) {
                 TunnelState.DISCONNECTED
@@ -164,16 +165,14 @@ class SpeedTestEngine {
                 tunnelState = tunnel,
                 metrics = metrics,
                 stage = SpeedTestStage.FAILED,
-                errorMessage = e.message,
+                errorMessage = message,
                 viaGateway = viaGateway,
                 nowUnixSec = System.currentTimeMillis() / 1000L,
                 stageDetail = stageDetail
             )
             _testState.value = _testState.value.copy(
                 stage = SpeedTestStage.FAILED,
-                errorMessage = SpeedTroubleshooter.sanitizeMessage(
-                    e.message ?: "Speed test encountered an error"
-                ).ifBlank { "Speed test encountered an error" },
+                errorMessage = SpeedTroubleshooter.sanitizeMessage(message),
                 failedStage = failed,
                 stageDetail = stageDetail,
                 findings = findings,
@@ -204,7 +203,7 @@ class SpeedTestEngine {
                 useCaches = false
             }
             try {
-                check(conn.responseCode in 200..299) { "Latency endpoint returned HTTP ${conn.responseCode}" }
+                check(conn.responseCode in 200..299) { "延迟测试服务返回 HTTP ${conn.responseCode}" }
                 conn.inputStream.use { stream ->
                     val buffer = ByteArray(1024)
                     while (stream.read(buffer) != -1) Unit
@@ -231,7 +230,7 @@ class SpeedTestEngine {
         }
         try {
             val buffer = ByteArray(32768)
-            check(conn.responseCode in 200..299) { "Download endpoint returned HTTP ${conn.responseCode}" }
+            check(conn.responseCode in 200..299) { "下载测试服务返回 HTTP ${conn.responseCode}" }
             conn.inputStream.use { stream ->
                 startTime = System.currentTimeMillis()
                 while (System.currentTimeMillis() - startTime < testDurationMs) {
@@ -252,12 +251,12 @@ class SpeedTestEngine {
         } catch (error: CancellationException) {
             throw error
         } catch (e: Exception) {
-            throw IllegalStateException("Download test failed: ${e.message ?: "network error"}", e)
+            throw IllegalStateException("下载测速失败：${e.message ?: "网络错误"}", e)
         } finally {
             conn.disconnect()
         }
 
-        check(totalBytesRead > 0L) { "Download test returned no data" }
+        check(totalBytesRead > 0L) { "下载测速未收到数据" }
         val totalElapsedSec = ((System.currentTimeMillis() - startTime).coerceAtLeast(1L)) / 1000.0
         val finalMbps = round(((totalBytesRead * 8.0) / (totalElapsedSec * 1_000_000.0)) * 10.0) / 10.0
         return finalMbps.coerceAtLeast(0.1)
@@ -295,17 +294,17 @@ class SpeedTestEngine {
                 }
                 stream.flush()
             }
-            check(conn.responseCode in 200..299) { "Upload endpoint returned HTTP ${conn.responseCode}" }
+            check(conn.responseCode in 200..299) { "上传测试服务返回 HTTP ${conn.responseCode}" }
             conn.inputStream?.use { /* drain/close */ }
         } catch (error: CancellationException) {
             throw error
         } catch (e: Exception) {
-            throw IllegalStateException("Upload test failed: ${e.message ?: "network error"}", e)
+            throw IllegalStateException("上传测速失败：${e.message ?: "网络错误"}", e)
         } finally {
             conn.disconnect()
         }
 
-        check(totalBytesSent > 0L) { "Upload test returned no data" }
+        check(totalBytesSent > 0L) { "上传测速未发送数据" }
         val totalElapsedSec = ((System.currentTimeMillis() - startTime).coerceAtLeast(1L)) / 1000.0
         val finalMbps = round(((totalBytesSent * 8.0) / (totalElapsedSec * 1_000_000.0)) * 10.0) / 10.0
         return finalMbps.coerceAtLeast(0.1)

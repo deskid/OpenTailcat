@@ -17,7 +17,7 @@ object SpeedTestReport {
         appVersion: String
     ): String {
         val lines = mutableListOf<String>()
-        lines += "OpenTailcat diagnostic report"
+        lines += "OpenTailcat 诊断报告"
         lines += "app=$appVersion generated=$nowUnixSec"
         lines += "stage=${result.stage} failedStage=${result.failedStage ?: "-"} " +
             "viaGateway=${result.viaGateway} tunnelState=${result.tunnelState}"
@@ -29,16 +29,16 @@ object SpeedTestReport {
         }
         lines += String.format(
             Locale.US,
-            "result: pingMs=%d jitterMs=%d downloadMbps=%.1f uploadMbps=%.1f",
+            "结果: pingMs=%d jitterMs=%d downloadMbps=%.1f uploadMbps=%.1f",
             result.pingMs,
             result.jitterMs,
             result.downloadMbps,
             result.uploadMbps
         )
         lines += formatTunnel(result.metricsSnapshot, nowUnixSec)
-        lines += "findings:"
+        lines += "诊断:"
         if (result.findings.isEmpty()) {
-            lines += "(none)"
+            lines += "（无）"
         } else {
             result.findings.forEach { finding ->
                 lines += "[${finding.severity}] ${finding.message}"
@@ -48,13 +48,13 @@ object SpeedTestReport {
     }
 
     private fun formatTunnel(metrics: NetworkMetrics?, nowUnixSec: Long): String {
-        if (metrics == null) return "tunnel: unavailable"
+        if (metrics == null) return "隧道: 不可用"
         val live = metrics.isLiveRunning(nowUnixSec)
         val healthAge = if (metrics.healthUnixSec > 0) nowUnixSec - metrics.healthUnixSec else -1L
         val drops = metrics.dropCounters
         val dropLine = String.format(
             Locale.US,
-            "drops: malformed=%d mtu=%d queue=%d policy=%d link=%d udpbuf=%d",
+            "丢包: malformed=%d mtu=%d queue=%d policy=%d link=%d udpbuf=%d",
             drops.malformedIp,
             drops.mtuExceeded,
             drops.queueExhaustion,
@@ -66,8 +66,8 @@ object SpeedTestReport {
             ?.let { SpeedTroubleshooter.sanitizeMessage(it) }
             ?.takeIf { it.isNotBlank() }
         return buildString {
-            append("tunnel: state=")
-            append(metrics.state.ifBlank { "unknown" })
+            append("隧道: state=")
+            append(metrics.state.ifBlank { "未知" })
             append(" live=")
             append(live)
             append(" transport=")

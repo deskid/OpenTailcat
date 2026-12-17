@@ -68,7 +68,7 @@ class SpeedTroubleshooterTest {
             nowUnixSec = 1_000L
         )
         assertTrue(findings.any {
-            it.severity == FindingSeverity.ERROR && it.message.contains("health is not live")
+            it.severity == FindingSeverity.ERROR && it.message.contains("隧道心跳无效")
         })
     }
 
@@ -108,7 +108,7 @@ class SpeedTroubleshooterTest {
             viaGateway = false,
             nowUnixSec = 1_000L
         )
-        assertTrue(findings.any { it.message.contains("not a gateway measurement") })
+        assertTrue(findings.any { it.message.contains("结果不代表网关速度") })
     }
 
     @Test
@@ -121,7 +121,7 @@ class SpeedTroubleshooterTest {
             viaGateway = true,
             nowUnixSec = 1_000L
         )
-        assertTrue(findings.any { it.message.contains("link=7") && it.message.contains("udpbuf=2") })
+        assertTrue(findings.any { it.message.contains("链路队列=7") && it.message.contains("UDP 缓冲=2") })
     }
 
     @Test
@@ -141,11 +141,11 @@ class SpeedTroubleshooterTest {
             viaGateway = true,
             nowUnixSec = 1_000L
         )
-        assertTrue(findings.any { it.message.contains("did not answer recent discovery pings") })
+        assertTrue(findings.any { it.message.contains("未响应最近的发现探测") })
         assertTrue(findings.any { it.message.contains("DERP") })
-        assertTrue(findings.any { it.message.contains("TCP-only") })
+        assertTrue(findings.any { it.message.contains("仅支持 TCP") })
         assertTrue(findings.any { it.message.contains("250") || it.message.contains("300") })
-        assertTrue(findings.any { it.message.contains("queue=3") })
+        assertTrue(findings.any { it.message.contains("队列已满=3") })
         assertTrue(findings.any { it.message.contains("198.51.100.7").not() })
         assertTrue(findings.any { it.message.contains("[ip-redacted]") })
     }

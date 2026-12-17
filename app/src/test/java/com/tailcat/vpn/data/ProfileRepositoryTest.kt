@@ -14,7 +14,7 @@ class FakePreferencesStorage : PreferencesStorage {
     override var activeProfileId: String? = null
     override var defaultMtu: Int = 1280
     override var defaultDns: String = "1.1.1.1"
-    override var splitTunnelExcludedApps: Set<String> = emptySet()
+    override var splitTunnelIncludedApps: Set<String> = emptySet()
     override var blockedCountries: Set<String> = emptySet()
     override var savedProfilesJson: String? = null
     override var vpnWanted: Boolean = false

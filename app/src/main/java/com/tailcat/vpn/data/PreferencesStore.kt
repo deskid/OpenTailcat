@@ -22,7 +22,7 @@ interface PreferencesStorage {
     var activeProfileId: String?
     var defaultMtu: Int
     var defaultDns: String
-    var splitTunnelExcludedApps: Set<String>
+    var splitTunnelIncludedApps: Set<String>
     /**
      * ISO 3166-1 alpha-2 codes (upper case) of the countries whose IP ranges the
      * tunnel refuses to connect to. Applied when the tunnel starts; empty = off.
@@ -97,14 +97,14 @@ class PreferencesStore internal constructor(
         get() = store.getString(KEY_DEFAULT_DNS) ?: "1.1.1.1"
         set(value) { store.putString(KEY_DEFAULT_DNS, value) }
 
-    override var splitTunnelExcludedApps: Set<String>
-        get() = store.getString(KEY_SPLIT_TUNNEL_EXCLUDED)?.let { json ->
+    override var splitTunnelIncludedApps: Set<String>
+        get() = store.getString(KEY_SPLIT_TUNNEL_INCLUDED)?.let { json ->
             runCatching {
                 val array = JSONArray(json)
                 (0 until array.length()).map { array.getString(it) }.toSet()
             }.getOrNull()
         } ?: emptySet()
-        set(value) { store.putString(KEY_SPLIT_TUNNEL_EXCLUDED, SealedPreferences.encode(value)) }
+        set(value) { store.putString(KEY_SPLIT_TUNNEL_INCLUDED, SealedPreferences.encode(value)) }
 
     override var blockedCountries: Set<String>
         get() = store.getString(KEY_BLOCKED_COUNTRIES)?.let { json ->
@@ -181,7 +181,7 @@ class PreferencesStore internal constructor(
         private const val KEY_ACTIVE_PROFILE_ID = "key_active_profile_id"
         private const val KEY_DEFAULT_MTU = "key_default_mtu"
         private const val KEY_DEFAULT_DNS = "key_default_dns"
-        private const val KEY_SPLIT_TUNNEL_EXCLUDED = "key_split_tunnel_excluded"
+        private const val KEY_SPLIT_TUNNEL_INCLUDED = "key_split_tunnel_included"
         private const val KEY_BLOCKED_COUNTRIES = "key_blocked_countries"
         private const val KEY_SAVED_PROFILES = "key_saved_profiles"
         private const val KEY_VPN_WANTED = "key_vpn_wanted"

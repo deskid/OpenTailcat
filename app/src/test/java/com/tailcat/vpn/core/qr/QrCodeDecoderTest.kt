@@ -34,7 +34,7 @@ class QrCodeDecoderTest {
             pixels[(y + 16) * 576 + x + 304] = right[y * 256 + x]
         }
         val error = assertThrows(IllegalArgumentException::class.java) { QrCodeDecoder.decode(pixels, 576, 288) }
-        assertTrue(error.message.orEmpty().contains("exactly one"))
+        assertTrue(error.message.orEmpty().contains("只能包含一个"))
         assertFalse(error.message.orEmpty().contains("synthetic"))
     }
 

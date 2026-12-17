@@ -14,18 +14,19 @@ for _ in $(seq 1 10); do
   nodes=$(ui_nodes || true)
   # The launcher can ANR on slow CI emulators and obscure our activity.
   # Only dismiss this specific system dialog, then reopen the app.
-  if printf '%s\n' "$nodes" | grep -q "Pixel Launcher isn't responding"; then
+  if printf '%s\n' "$nodes" | grep -Eq "Pixel Launcher isn't responding|Pixel (Launcher|启动器).*无响应"; then
     echo "Closing stalled emulator launcher"
-    tap_node '\| Close app \|' || true
+    tap_node '\| (Close app|关闭应用) \|' || true
     adb shell am start -n "$PKG/.ui.MainActivity" >/dev/null
     sleep 2
     continue
   fi
-  if printf '%s\n' "$nodes" | grep -q "TAP TO CONNECT"; then
+  state=$(tunnel_state "$nodes")
+  if [ "$state" = DISCONNECTED ] && printf '%s\n' "$nodes" | grep -Eq '\| (连接 VPN|Connect VPN)( \||$)'; then
     ready=disconnected
     break
   fi
-  if printf '%s\n' "$nodes" | grep -Eq '\| (CONNECTED|ESTABLISHING TUNNEL|RECONNECTING)'; then
+  if [[ "$state" == CONNECTED || "$state" == CONNECTING || "$state" == RECONNECTING || "$state" == DEGRADED ]]; then
     ready=active
     break
   fi
@@ -35,44 +36,44 @@ if [ "$ready" = disconnected ]; then
   # Tap the round button above the caption. Compose 1.12 puts its label on a
   # child of the clickable node (same bounds), so match the label itself.
   echo "Tapping Connect VPN"
-  tap_node "\| Connect VPN$"
+  tap_node '\| (连接 VPN|Connect VPN)$'
   sleep 2
   # First connect after install: answer the notification permission prompt (the
   # app asks for it before the VPN consent screen), then accept the system VPN
   # consent dialog. Both are absent when the permission is already granted.
-  tap_node '\| Allow \|' 2>/dev/null || true
+  tap_node '\| (Allow|允许) \|' 2>/dev/null || true
   sleep 1
-  tap_node '\| OK \|' 2>/dev/null || true
+  tap_node '\| (OK|确定) \|' 2>/dev/null || true
 elif [ -z "$ready" ]; then
   echo "Connect control did not become ready" >&2
   # Report only fixed, allowlisted UI facts; do not print arbitrary screen text.
   if [ -z "$nodes" ]; then echo "UI diagnostic: no visible nodes"; fi
-  if printf '%s\n' "$nodes" | grep -qi "isn't responding"; then echo "UI diagnostic: application not responding dialog"; fi
-  if printf '%s\n' "$nodes" | grep -qi 'keeps stopping'; then echo "UI diagnostic: application stopped dialog"; fi
+  if printf '%s\n' "$nodes" | grep -qi "isn't responding\|无响应"; then echo "UI diagnostic: application not responding dialog"; fi
+  if printf '%s\n' "$nodes" | grep -qi 'keeps stopping\|屡次停止运行'; then echo "UI diagnostic: application stopped dialog"; fi
   if printf '%s\n' "$nodes" | grep -q 'OpenTailcat'; then echo "UI diagnostic: app visible"; fi
-  if printf '%s\n' "$nodes" | grep -qi 'OFFLINE\|NO INTERNET'; then echo "UI diagnostic: device offline"; fi
-  if printf '%s\n' "$nodes" | grep -qi 'ENGINE REQUIRED\|VPN DISABLED'; then echo "UI diagnostic: engine unavailable"; fi
-  if printf '%s\n' "$nodes" | grep -q 'Connect VPN'; then echo "UI diagnostic: connect control visible"; fi
-  if printf '%s\n' "$nodes" | grep -qi 'permission\|allow'; then echo "UI diagnostic: permission prompt or message visible"; fi
+  if printf '%s\n' "$nodes" | grep -qi 'OFFLINE\|NO INTERNET\|离线\|网络不可用'; then echo "UI diagnostic: device offline"; fi
+  if printf '%s\n' "$nodes" | grep -qi 'ENGINE REQUIRED\|ENGINE UNAVAILABLE\|VPN DISABLED\|引擎不可用\|VPN 已停用'; then echo "UI diagnostic: engine unavailable"; fi
+  if printf '%s\n' "$nodes" | grep -q 'Connect VPN\|连接 VPN'; then echo "UI diagnostic: connect control visible"; fi
+  if printf '%s\n' "$nodes" | grep -qi 'permission\|allow\|权限\|允许'; then echo "UI diagnostic: permission prompt or message visible"; fi
 fi
 # Print only fixed diagnostic categories, never arbitrary UI/error text: a
 # gateway error may contain a token, endpoint, or other private information.
 reported_diagnostic=""
 for _ in $(seq 1 15); do
   nodes=$(ui_nodes || true)
-  state=$(printf '%s\n' "$nodes" | sed -n -E 's/^[^|]*\| ((CONNECTED|CONNECTING|DISCONNECTED|RECONNECTING|DEGRADED|TAP TO CONNECT)[^|]*) \|.*/\1/p' | head -1 || true)
+  state=$(tunnel_state "$nodes")
   diagnostic=""
-  if printf '%s\n' "$nodes" | grep -qi 'no validated internet connection\|no internet connection\|OFFLINE.*NO INTERNET'; then
+  if printf '%s\n' "$nodes" | grep -qi 'no validated internet connection\|no internet connection\|OFFLINE.*NO INTERNET\|没有经过验证的互联网连接\|离线，网络不可用'; then
     diagnostic="no validated internet"
-  elif printf '%s\n' "$nodes" | grep -qi 'expired'; then
+  elif printf '%s\n' "$nodes" | grep -qi 'expired\|已过期'; then
     diagnostic="token expired"
-  elif printf '%s\n' "$nodes" | grep -qi 'gateway handshake failed'; then
+  elif printf '%s\n' "$nodes" | grep -qi 'gateway handshake failed\|网关握手失败'; then
     diagnostic="gateway handshake failed"
-  elif printf '%s\n' "$nodes" | grep -qi 'timed out\|timeout\|deadline exceeded'; then
+  elif printf '%s\n' "$nodes" | grep -qi 'timed out\|timeout\|deadline exceeded\|超时'; then
     diagnostic="network timeout"
-  elif printf '%s\n' "$nodes" | grep -qi 'VPN permission'; then
+  elif printf '%s\n' "$nodes" | grep -qi 'VPN permission\|VPN 权限'; then
     diagnostic="VPN permission problem"
-  elif printf '%s\n' "$nodes" | grep -qi 'engine unavailable\|engine is unavailable\|VPN engine failed\|engine did not become live\|ENGINE REQUIRED'; then
+  elif printf '%s\n' "$nodes" | grep -qi 'engine unavailable\|engine is unavailable\|VPN engine failed\|engine did not become live\|ENGINE REQUIRED\|引擎不可用\|VPN 引擎启动失败\|引擎未开始运行'; then
     diagnostic="VPN engine failure"
   fi
   if [ -n "$diagnostic" ] && [ "$diagnostic" != "$reported_diagnostic" ]; then

@@ -98,12 +98,12 @@ fun SpeedTestScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("Network benchmark", color = TextPrimary) },
+                title = { Text("网络测速", color = TextPrimary) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "返回",
                             tint = TextPrimary
                         )
                     }
@@ -119,13 +119,13 @@ fun SpeedTestScreen(
                                 )
                                 clipboard.setText(AnnotatedString(report))
                                 scope.launch {
-                                    snackbarHostState.showSnackbar("Report copied to clipboard")
+                                    snackbarHostState.showSnackbar("诊断报告已复制到剪贴板")
                                 }
                             }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ContentCopy,
-                                contentDescription = "Copy diagnostic report",
+                                contentDescription = "复制诊断报告",
                                 tint = AccentCyan
                             )
                         }
@@ -134,7 +134,7 @@ fun SpeedTestScreen(
                         IconButton(onClick = { viewModel.reset() }) {
                             Icon(
                                 imageVector = Icons.Default.Refresh,
-                                contentDescription = "Reset",
+                                contentDescription = "重置",
                                 tint = AccentCyan
                             )
                         }
@@ -206,7 +206,7 @@ fun SpeedTestScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     MetricTile(
-                        title = "PING (RTT)",
+                        title = "延迟（RTT）",
                         value = if (testState.pingMs > 0) "${testState.pingMs} ms" else "--",
                         icon = Icons.Default.Timer,
                         tint = AccentCyan,
@@ -214,7 +214,7 @@ fun SpeedTestScreen(
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
-                        title = "JITTER",
+                        title = "抖动",
                         value = if (testState.jitterMs > 0) "±${testState.jitterMs} ms" else "--",
                         icon = Icons.Default.Waves,
                         tint = AccentCyan,
@@ -228,7 +228,7 @@ fun SpeedTestScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     MetricTile(
-                        title = "DOWNLOAD",
+                        title = "下载",
                         value = if (testState.downloadMbps > 0) String.format(Locale.US, "%.1f Mbps", testState.downloadMbps) else "--",
                         icon = Icons.Default.ArrowDownward,
                         tint = EmeraldConnected,
@@ -236,7 +236,7 @@ fun SpeedTestScreen(
                         modifier = Modifier.weight(1f)
                     )
                     MetricTile(
-                        title = "UPLOAD",
+                        title = "上传",
                         value = if (testState.uploadMbps > 0) String.format(Locale.US, "%.1f Mbps", testState.uploadMbps) else "--",
                         icon = Icons.Default.ArrowUpward,
                         tint = VioletDerp,
@@ -249,7 +249,7 @@ fun SpeedTestScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             if (testState.stage == SpeedTestStage.FAILED) {
-                val headline = testState.errorMessage ?: "The benchmark could not complete"
+                val headline = testState.errorMessage ?: "测速未能完成"
                 Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                     Text(
                         text = headline,
@@ -309,10 +309,10 @@ fun SpeedTestScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = when (testState.stage) {
-                        SpeedTestStage.IDLE -> "Start speed test"
-                        SpeedTestStage.COMPLETED -> "Test again"
-                        SpeedTestStage.FAILED -> "Retry test"
-                        else -> "Running benchmark…"
+                        SpeedTestStage.IDLE -> "开始测速"
+                        SpeedTestStage.COMPLETED -> "再次测速"
+                        SpeedTestStage.FAILED -> "重试测速"
+                        else -> "正在测速…"
                     },
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp)
                 )

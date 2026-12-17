@@ -114,7 +114,7 @@ fun HomeScreen(
         if (result.resultCode == Activity.RESULT_OK) {
             viewModel.connect()
         } else {
-            viewModel.showMessage("VPN permission was not granted. No connection was started.")
+            viewModel.showMessage("未获得 VPN 权限，连接尚未启动。")
         }
     }
 
@@ -127,7 +127,7 @@ fun HomeScreen(
                 viewModel.connect()
             }
         } catch (e: Exception) {
-            viewModel.showMessage(e.message ?: "Android could not request VPN permission.")
+            viewModel.showMessage(e.message ?: "无法请求 Android VPN 权限。")
         }
     }
 
@@ -333,7 +333,7 @@ private fun HomeShareAction(
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Share this phone",
+                text = "共享本机网络",
                 style = MaterialTheme.typography.titleMedium,
                 color = if (isSharing) EmeraldConnected else TextPrimary,
                 maxLines = 1,
@@ -342,9 +342,9 @@ private fun HomeShareAction(
             )
             Text(
                 text = if (isSharing) {
-                    "A sharing session is running."
+                    "正在共享本机网络。"
                 } else {
-                    "Temporary exit node for another device."
+                    "为其他设备提供临时出口网关。"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary,

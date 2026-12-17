@@ -50,16 +50,16 @@ class TunnelExitNodeTest {
 
     @Test
     fun relayHostsAreValidatedBeforeTheEngineSeesThem() {
-        assertEquals("Enter the relay host name", ExitNodeRelay.validateHostname("   "))
-        assertTrue(ExitNodeRelay.validateHostname("https://derp.example.com")!!.contains("host name only"))
-        assertTrue(ExitNodeRelay.validateHostname("derp.example.com:8443")!!.contains("host name only"))
-        assertTrue(ExitNodeRelay.validateHostname("203.0.113.10")!!.contains("not an IP address"))
+        assertEquals("请输入中继主机名", ExitNodeRelay.validateHostname("   "))
+        assertTrue(ExitNodeRelay.validateHostname("https://derp.example.com")!!.contains("只输入主机名"))
+        assertTrue(ExitNodeRelay.validateHostname("derp.example.com:8443")!!.contains("只输入主机名"))
+        assertTrue(ExitNodeRelay.validateHostname("203.0.113.10")!!.contains("不能使用 IP 地址"))
         assertTrue(ExitNodeRelay.validateHostname("localhost")!!.contains("localhost"))
         assertEquals(null, ExitNodeRelay.validateHostname(" derp.example.com "))
 
         assertEquals(null, ExitNodeRelay.problem("derp.example.com", "443", "3478"))
-        assertTrue(ExitNodeRelay.problem("derp.example.com", "0", "3478")!!.contains("DERP port"))
-        assertTrue(ExitNodeRelay.problem("derp.example.com", "443", "70000")!!.contains("STUN port"))
+        assertTrue(ExitNodeRelay.problem("derp.example.com", "0", "3478")!!.contains("DERP 端口"))
+        assertTrue(ExitNodeRelay.problem("derp.example.com", "443", "70000")!!.contains("STUN 端口"))
         assertNotNull(ExitNodeRelay.validateHostname("localhost."))
         assertNotNull(ExitNodeRelay.validateHostname("foo..bar"))
         assertNotNull(ExitNodeRelay.validateHostname("derp.example%eth0"))

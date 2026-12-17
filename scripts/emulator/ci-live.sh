@@ -100,9 +100,19 @@ if [ -n "${OTC_LIVE_TOKEN:-}" ]; then
 else
   # Local runs: use the gateway already paired in the app.
   echo "OTC_LIVE_TOKEN is not set; using the gateway already paired in the app"
+  install_test_apk || { echo "FAIL test APK installation"; exit 1; }
+  run_instrumented 'com.tailcat.vpn.PairGatewayInstrumentedTest#configureShellAllowlist' || {
+    echo "FAIL shell allowlist setup"
+    exit 1
+  }
   adb shell appops set "$PKG" ACTIVATE_VPN allow
 fi
+adb shell am force-stop "$PKG" || { echo "FAIL app restart"; exit 1; }
 "$DIR/connect.sh" || { echo "FAIL connect"; exit 1; }
+if [[ "$(route_dev)" != tun* ]]; then
+  echo "FAIL: Shell is outside the VPN. Select Shell (com.android.shell) in Settings > Apps, then reconnect." >&2
+  exit 1
+fi
 
 check "log privacy" "$DIR/log-privacy-check.sh"
 check "tunnel UDP payload limit" probe_payload_limit

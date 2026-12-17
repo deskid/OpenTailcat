@@ -31,14 +31,13 @@ internal object CountryBlockInstaller {
             ranges.prefixesFor(countries)
         } catch (e: CountryRangesException) {
             throw PermanentStartFailure(
-                "Blocked-country data could not be loaded (${e.message}), so the tunnel did not " +
-                    "start. Clear the country list in Settings or reinstall the app."
+                "无法加载国家屏蔽数据（${e.message}），连接已取消。请在设置中清空国家列表，或重新安装应用。"
             )
         }
         try {
             engine(prefixes, resolverIp)
         } catch (e: IllegalStateException) {
-            throw PermanentStartFailure(e.message ?: "The blocked-country list was rejected")
+            throw PermanentStartFailure(e.message ?: "国家屏蔽列表被拒绝")
         }
     }
 }

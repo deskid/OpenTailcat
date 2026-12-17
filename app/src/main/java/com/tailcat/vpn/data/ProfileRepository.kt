@@ -106,16 +106,16 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         val dnsValidation = DnsValidator.validate(customDns)
         if (dnsValidation !is DnsValidationResult.Valid) {
             val reason = (dnsValidation as DnsValidationResult.Invalid).reason
-            return Result.failure(IllegalArgumentException("Invalid DNS resolver: $reason"))
+            return Result.failure(IllegalArgumentException("DNS 服务器无效：$reason"))
         }
 
         val validation = TokenParser.validate(rawToken)
         if (validation !is TokenValidationState.Valid) {
             val message = when (validation) {
-                is TokenValidationState.Expired -> "This gateway token expired on ${validation.expiredDate}"
-                is TokenValidationState.LegacyReissueRequired -> "Legacy token schema lacks separate disco key; reissue required"
+                is TokenValidationState.Expired -> "此网关连接令牌已于 ${validation.expiredDate} 过期"
+                is TokenValidationState.LegacyReissueRequired -> "旧格式令牌缺少独立的 disco 密钥，需要重新签发"
                 is TokenValidationState.Invalid -> validation.reason
-                TokenValidationState.Empty -> "Connection token cannot be empty"
+                TokenValidationState.Empty -> "连接令牌不能为空"
                 is TokenValidationState.Valid -> error("unreachable")
             }
             return Result.failure(IllegalArgumentException(message))
@@ -127,7 +127,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         val profile = GatewayProfile(
             id = existing?.id ?: UUID.randomUUID().toString(),
             // Re-pairing the same gateway (e.g. a refreshed token) keeps its name and MTU.
-            name = name.ifBlank { existing?.name ?: "Gateway-${tokenData.serverPublicKeyHex.take(6)}" },
+            name = name.ifBlank { existing?.name ?: "网关-${tokenData.serverPublicKeyHex.take(6)}" },
             token = tokenData.rawToken,
             serverPublicKey = tokenData.serverPublicKeyHex,
             derpRegionId = tokenData.derpRegionId,
@@ -140,7 +140,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
 
         val updatedList = _profiles.value.filter { it.id != profile.id } + profile
         if (!saveProfiles(updatedList)) {
-            return Result.failure(IllegalStateException("Could not save gateway profile securely"))
+            return Result.failure(IllegalStateException("无法安全保存网关配置"))
         }
         _profiles.value = updatedList
 
@@ -156,12 +156,12 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
         dnsPolicy: DnsPolicy
     ): Result<GatewayProfile> {
         val existing = _profiles.value.find { it.id == profileId }
-            ?: return Result.failure(IllegalArgumentException("Profile not found"))
+            ?: return Result.failure(IllegalArgumentException("未找到网关配置"))
 
         val dnsValidation = DnsValidator.validate(customDns)
         if (dnsValidation !is DnsValidationResult.Valid) {
             val reason = (dnsValidation as DnsValidationResult.Invalid).reason
-            return Result.failure(IllegalArgumentException("Invalid DNS resolver: $reason"))
+            return Result.failure(IllegalArgumentException("DNS 服务器无效：$reason"))
         }
 
         val updated = existing.copy(
@@ -171,7 +171,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
 
         val updatedList = _profiles.value.map { if (it.id == profileId) updated else it }
         if (!saveProfiles(updatedList)) {
-            return Result.failure(IllegalStateException("Could not save DNS settings securely"))
+            return Result.failure(IllegalStateException("无法安全保存 DNS 设置"))
         }
         _profiles.value = updatedList
 
@@ -183,7 +183,7 @@ class ProfileRepository(private val preferencesStore: PreferencesStorage) {
     }
 
     fun setActiveProfile(profile: GatewayProfile) {
-        require(_profiles.value.any { it.id == profile.id }) { "Profile is not saved" }
+        require(_profiles.value.any { it.id == profile.id }) { "网关配置尚未保存" }
         if (preferencesStore.saveActiveProfileId(profile.id)) {
             _activeProfile.value = profile
         }

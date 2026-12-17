@@ -29,8 +29,8 @@ data class ExitNodeRelay(
     init {
         val problem = validateHostname(hostname)
         require(problem == null) { problem ?: "" }
-        require(derpPort in 1..65535) { "Relay DERP port must be between 1 and 65535" }
-        require(stunPort in 1..65535) { "Relay STUN port must be between 1 and 65535" }
+        require(derpPort in 1..65535) { "中继 DERP 端口必须在 1 到 65535 之间" }
+        require(stunPort in 1..65535) { "中继 STUN 端口必须在 1 到 65535 之间" }
     }
 
     /** The host name without incidental whitespace from a text field. */
@@ -47,33 +47,33 @@ data class ExitNodeRelay(
          */
         fun validateHostname(hostname: String): String? {
             val host = hostname.trim()
-            if (host.isEmpty()) return "Enter the relay host name"
+            if (host.isEmpty()) return "请输入中继主机名"
             if (host.any { it.isWhitespace() || it.code < 0x20 || it.code == 0x7f || it in "/?#@:\\%" }) {
-                return "Use a host name only, not a URL or host:port"
+                return "请只输入主机名，不要包含 URL 或端口"
             }
             val lower = host.lowercase()
             if (lower == "none") {
-                return "Enter a valid DNS host name"
+                return "请输入有效的 DNS 主机名"
             }
             val withoutTrailingDot = host.removeSuffix(".")
             if (withoutTrailingDot.isEmpty() || host.startsWith(".") || withoutTrailingDot.contains("..")) {
-                return "Enter a valid DNS host name"
+                return "请输入有效的 DNS 主机名"
             }
             val normalized = withoutTrailingDot.lowercase()
             if (normalized == "localhost" || normalized.endsWith(".localhost") || normalized == "ip6-localhost") {
-                return "localhost cannot be used as a relay"
+                return "不能将 localhost 用作中继"
             }
             if (normalized == "metadata.google.internal" || normalized == "metadata.internal") {
-                return "That host cannot be used as a relay"
+                return "不能将此主机用作中继"
             }
             val labels = withoutTrailingDot.split('.')
             if (labels.size == 4 && labels.all(::isIpv4Label)) {
-                return "Use a DNS name, not an IP address"
+                return "请输入 DNS 主机名，不能使用 IP 地址"
             }
             if (labels.size >= 4) {
                 for (i in 0..labels.size - 4) {
                     if (labels.subList(i, i + 4).all(::isIpv4Label)) {
-                        return "Relay host name cannot embed an IP address"
+                        return "中继主机名不能嵌入 IP 地址"
                     }
                 }
             }
@@ -90,8 +90,8 @@ data class ExitNodeRelay(
         /** Validates the three text fields the share screen edits. */
         fun problem(hostname: String, derpPort: String, stunPort: String): String? {
             validateHostname(hostname)?.let { return it }
-            if (derpPort.toIntOrNull() !in 1..65535) return "DERP port must be between 1 and 65535"
-            if (stunPort.toIntOrNull() !in 1..65535) return "STUN port must be between 1 and 65535"
+            if (derpPort.toIntOrNull() !in 1..65535) return "DERP 端口必须在 1 到 65535 之间"
+            if (stunPort.toIntOrNull() !in 1..65535) return "STUN 端口必须在 1 到 65535 之间"
             return null
         }
     }
@@ -113,10 +113,10 @@ data class ExitNodeConfig(
     init {
         if (ttlSeconds == null) {
             require(admission == ExitNodeAdmission.APPROVAL) {
-                "Sharing without a time limit needs approval for each device"
+                "不限时共享必须逐台批准设备连接"
             }
         } else {
-            require(ttlSeconds in 1..MAX_TTL_SECONDS) { "Sharing time must be between 1 second and 24 hours" }
+            require(ttlSeconds in 1..MAX_TTL_SECONDS) { "共享时长必须在 1 秒到 24 小时之间" }
         }
     }
 
@@ -160,7 +160,7 @@ interface NativeExitNode {
 object UnavailableExitNode : NativeExitNode {
     override val availability = EngineAvailability(
         isAvailable = false,
-        message = "Sharing is not included in this build's native engine."
+        message = "此版本的原生引擎不支持共享网络。"
     )
 
     private fun unavailable(): Nothing = throw UnsupportedOperationException(availability.message)

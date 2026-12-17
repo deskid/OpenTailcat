@@ -15,6 +15,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tailcat.vpn.core.model.TunnelState
+import com.tailcat.vpn.service.SplitTunnelAllowlist
 import com.tailcat.vpn.service.TailcatVpnService
 import com.tailcat.vpn.service.VpnNotificationManager
 import com.tailcat.vpn.ui.MainActivity
@@ -36,8 +37,10 @@ class VpnStartupInstrumentedTest {
             ByteArray(32) { 2 } + byteArrayOf(0x61, 0x69, 0x01)
         val token = "tc" + Base64.encodeToString(cbor, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
         val previousActive = app.profileRepository.activeProfile.value
+        val previousIncludedApps = app.preferencesStore.splitTunnelIncludedApps
         val profile = app.profileRepository.addOrUpdateFromToken("Startup regression", token).getOrThrow()
         try {
+            app.preferencesStore.splitTunnelIncludedApps = emptySet()
             ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(
                 "appops set ${app.packageName} ACTIVATE_VPN ignore"
             )).use { it.readBytes() }
@@ -45,6 +48,8 @@ class VpnStartupInstrumentedTest {
             awaitValidatedEmulatorNetwork(app)
             ActivityScenario.launch(MainActivity::class.java).use {
                 await("App must recognize the emulator's validated network") { app.networkMonitor.isOnline }
+                assertEquals(SplitTunnelAllowlist.SELECTION_REQUIRED, app.tunnelController.validateStartRequest())
+                app.preferencesStore.splitTunnelIncludedApps = setOf("com.android.shell")
                 assertNull(app.tunnelController.validateStartRequest())
                 app.preferencesStore.vpnWanted = true
                 assertFalse("Restore must check consent before starting a service", app.tunnelController.restoreIfWanted())
@@ -97,6 +102,7 @@ class VpnStartupInstrumentedTest {
             }
         } finally {
             app.preferencesStore.vpnWanted = false
+            app.preferencesStore.splitTunnelIncludedApps = previousIncludedApps
             app.profileRepository.deleteProfile(profile.id)
             // Leave a paired gateway selected for later live tests on this device.
             previousActive?.takeIf { it.id != profile.id }?.let {

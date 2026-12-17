@@ -12,14 +12,14 @@ import com.tailcat.vpn.core.model.TunnelState
 object TelemetryDisplay {
 
     fun statusLabel(state: TunnelState, deviceOffline: Boolean, engineAvailable: Boolean): String = when {
-        deviceOffline && state == TunnelState.DISCONNECTED -> "OFFLINE • NO INTERNET"
-        !engineAvailable && state == TunnelState.DISCONNECTED -> "ENGINE UNAVAILABLE • VPN DISABLED"
-        state == TunnelState.CONNECTED -> "CONNECTED"
-        state == TunnelState.CONNECTING -> "ESTABLISHING TUNNEL..."
-        state == TunnelState.RECONNECTING -> "RECONNECTING..."
+        deviceOffline && state == TunnelState.DISCONNECTED -> "离线，网络不可用"
+        !engineAvailable && state == TunnelState.DISCONNECTED -> "引擎不可用，VPN 已停用"
+        state == TunnelState.CONNECTED -> "已连接"
+        state == TunnelState.CONNECTING -> "正在建立连接…"
+        state == TunnelState.RECONNECTING -> "正在重新连接…"
         // discoStale means the gateway stopped answering, not that traffic is relayed.
-        state == TunnelState.DEGRADED -> "DEGRADED • GATEWAY NOT RESPONDING"
-        else -> "READY TO CONNECT"
+        state == TunnelState.DEGRADED -> "连接异常，网关无响应"
+        else -> "准备连接"
     }
 
     data class Egress(val label: String, val value: String)
@@ -29,15 +29,15 @@ object TelemetryDisplay {
      * audit through the tunnel; otherwise the device's own address is shown.
      */
     fun egress(metrics: NetworkMetrics, deviceIp: String, nowSec: Long): Egress {
-        if (!metrics.isLiveRunning(nowSec)) return Egress("Device IP", deviceIp)
+        if (!metrics.isLiveRunning(nowSec)) return Egress("本机 IP", deviceIp)
         val exit = metrics.tunnelEgressIp
         val error = metrics.egressAuditError
         val value = when {
             exit != null -> exit
-            !error.isNullOrBlank() -> "unavailable (${shorten(error)})"
-            else -> "Checking…"
+            !error.isNullOrBlank() -> "无法获取（${shorten(error)}）"
+            else -> "正在查询…"
         }
-        return Egress("Exit IP", value)
+        return Egress("出口 IP", value)
     }
 
     enum class Path { DIRECT, RELAY, NOT_RESPONDING, NONE }
@@ -45,15 +45,15 @@ object TelemetryDisplay {
     data class Transport(val path: Path, val text: String)
 
     fun transport(metrics: NetworkMetrics): Transport = when {
-        metrics.transportType == TransportType.UNKNOWN -> Transport(Path.NONE, "DISCONNECTED")
+        metrics.transportType == TransportType.UNKNOWN -> Transport(Path.NONE, "未连接")
         // The engine keeps the last transport after DiscoPing fails; do not show it as current.
-        metrics.discoStale -> Transport(Path.NOT_RESPONDING, "GATEWAY NOT RESPONDING")
-        metrics.transportType == TransportType.DIRECT_P2P -> Transport(Path.DIRECT, "DIRECT P2P")
+        metrics.discoStale -> Transport(Path.NOT_RESPONDING, "网关无响应")
+        metrics.transportType == TransportType.DIRECT_P2P -> Transport(Path.DIRECT, "P2P 直连")
         else -> {
             val name = metrics.derpRegionName
                 ?: metrics.derpRegionCode
-                ?: metrics.derpRegionId?.let { "region $it" }
-            Transport(Path.RELAY, if (name != null) "DERP RELAY ($name)" else "DERP RELAY")
+                ?: metrics.derpRegionId?.let { "区域 $it" }
+            Transport(Path.RELAY, if (name != null) "DERP 中继（$name）" else "DERP 中继")
         }
     }
 
@@ -62,7 +62,7 @@ object TelemetryDisplay {
         metrics.transportType == TransportType.UNKNOWN -> "—"
         metrics.discoStale -> {
             val silent = nowSec - metrics.lastDiscoOkUnixSec
-            if (metrics.lastDiscoOkUnixSec > 0 && silent > 0) "no reply for ${silent}s" else "no reply"
+            if (metrics.lastDiscoOkUnixSec > 0 && silent > 0) "$silent 秒无响应" else "无响应"
         }
         metrics.rttLatencyMs <= 0 && metrics.jitterMs == null -> "—"
         metrics.jitterMs != null -> "${metrics.rttLatencyMs} ms (±${metrics.jitterMs})"

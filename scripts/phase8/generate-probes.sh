@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Generate probe traffic from an app UID while both captures run: each probe
-# IP is opened as https://IP/ with a VIEW intent, so a browser app (not adb
-# shell, uid 2000, and not the VPN app) makes the connections. The browser
-# must not be excluded from the VPN.
 # Not a leak pass by itself — pair with capture-uplink/gateway + analyze-uplink.
 set -euo pipefail
 
@@ -19,6 +15,9 @@ usage: PROBE_IPS="1.1.1.1 8.8.8.8" $0
   PROBE_ROUNDS    page loads per IP (default $ROUNDS)
   PROBE_PACKAGE   browser package that opens the URLs (default: the phone's default browser)
   PROBE_DWELL     seconds to wait after each load (default $DWELL)
+
+Select the browser in OpenTailcat Settings > Apps, then disconnect and reconnect
+the VPN before starting captures and probes.
 
 Run while both captures are already recording. Supported uplink captures:
 Mac Internet Sharing (bridge100), an AP/switch mirror port, or a rooted

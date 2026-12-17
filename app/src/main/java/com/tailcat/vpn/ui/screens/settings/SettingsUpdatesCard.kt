@@ -63,11 +63,11 @@ internal fun SettingsUpdatesCard(
         )
     }
 
-    SettingsCard(icon = Icons.Default.SystemUpdate, title = "Updates") {
+    SettingsCard(icon = Icons.Default.SystemUpdate, title = "应用更新") {
         when (val s = state) {
             is UpdateState.Idle -> {
                 Text(
-                    "Current: v${BuildConfig.VERSION_NAME}",
+                    "当前版本：v${BuildConfig.VERSION_NAME}",
                     style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
                 )
                 Spacer(Modifier.height(8.dp))
@@ -76,11 +76,11 @@ internal fun SettingsUpdatesCard(
                         onClick = { viewModel.checkForUpdate() },
                         colors = TailcatButtons.filled(),
                         modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Check for updates") }
+                    ) { ActionLabel("检查更新") }
                     OutlinedButton(
                         onClick = { viewModel.openReleasePage(context) },
                         modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Release notes") }
+                    ) { ActionLabel("更新说明") }
                 }
             }
             is UpdateState.Checking -> {
@@ -91,28 +91,28 @@ internal fun SettingsUpdatesCard(
                         color = AccentCyan
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text("Checking GitHub releases…", style = MaterialTheme.typography.bodySmall)
+                    Text("正在检查 GitHub 更新…", style = MaterialTheme.typography.bodySmall)
                 }
             }
             is UpdateState.UpToDate -> {
                 Text(
-                    "OpenTailcat is up to date (v${s.current}).",
+                    "OpenTailcat 已是最新版本（v${s.current}）。",
                     style = MaterialTheme.typography.bodyMedium.copy(color = TextPrimary)
                 )
                 Spacer(Modifier.height(8.dp))
                 ActionRow {
                     OutlinedButton(onClick = { viewModel.resetUpdate() }, modifier = Modifier.weight(1f).height(40.dp)) {
-                        ActionLabel("Check again")
+                        ActionLabel("重新检查")
                     }
                     OutlinedButton(
                         onClick = { viewModel.openReleasePage(context) },
                         modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Release notes") }
+                    ) { ActionLabel("更新说明") }
                 }
             }
             is UpdateState.Available -> {
                 Text(
-                    "Update available: ${s.release.normalizedVersion()} (installed v${BuildConfig.VERSION_NAME})",
+                    "发现新版本：${s.release.normalizedVersion()}（已安装 v${BuildConfig.VERSION_NAME}）",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         color = AccentCyan,
                         fontWeight = FontWeight.SemiBold
@@ -125,13 +125,13 @@ internal fun SettingsUpdatesCard(
                         onClick = { viewModel.downloadUpdate(context) },
                         colors = TailcatButtons.filled(),
                         modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Download") }
+                    ) { ActionLabel("下载") }
                     OutlinedButton(
                         onClick = { viewModel.openReleasePage(context) },
                         modifier = Modifier.weight(1f).height(40.dp)
                     ) { ActionLabel("GitHub") }
                     OutlinedButton(onClick = { viewModel.resetUpdate() }, modifier = Modifier.weight(1f).height(40.dp)) {
-                        ActionLabel("Dismiss")
+                        ActionLabel("忽略")
                     }
                 }
             }
@@ -144,19 +144,19 @@ internal fun SettingsUpdatesCard(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Downloading ${s.release.normalizedVersion()}… ${(s.fraction * 100).toInt()}%",
+                    "正在下载 ${s.release.normalizedVersion()}… ${(s.fraction * 100).toInt()}%",
                     style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
                 )
                 ReleaseNotesAction(s.release) { showNotes = true }
             }
             is UpdateState.Ready -> {
                 Text(
-                    "Update downloaded. Install ${s.release.normalizedVersion()}?",
+                    "更新已下载，是否安装 ${s.release.normalizedVersion()}？",
                     style = MaterialTheme.typography.bodyMedium.copy(color = TextPrimary)
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Android will request permission to install from this source if needed.",
+                    "如有需要，Android 会请求允许此来源安装应用。",
                     style = MaterialTheme.typography.bodySmall.copy(color = TextMuted)
                 )
                 ReleaseNotesAction(s.release) { showNotes = true }
@@ -166,9 +166,9 @@ internal fun SettingsUpdatesCard(
                         onClick = { viewModel.openInstall(context) },
                         colors = TailcatButtons.filled(),
                         modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Install") }
+                    ) { ActionLabel("安装") }
                     OutlinedButton(onClick = { viewModel.resetUpdate() }, modifier = Modifier.weight(1f).height(40.dp)) {
-                        ActionLabel("Cancel")
+                        ActionLabel("取消")
                     }
                 }
             }
@@ -180,12 +180,12 @@ internal fun SettingsUpdatesCard(
                 Spacer(Modifier.height(8.dp))
                 ActionRow {
                     OutlinedButton(onClick = { viewModel.checkForUpdate() }, modifier = Modifier.weight(1f).height(40.dp)) {
-                        ActionLabel("Retry")
+                        ActionLabel("重试")
                     }
                     OutlinedButton(
                         onClick = { viewModel.openReleasePage(context) },
                         modifier = Modifier.weight(1f).height(40.dp)
-                    ) { ActionLabel("Release notes") }
+                    ) { ActionLabel("更新说明") }
                 }
             }
         }
@@ -197,7 +197,7 @@ private fun ReleaseNotesAction(release: LatestRelease, onRead: () -> Unit) {
     if (release.notes.isBlank()) return
     Spacer(Modifier.height(8.dp))
     OutlinedButton(onClick = onRead, modifier = Modifier.fillMaxWidth().height(40.dp)) {
-        ActionLabel("Release notes")
+        ActionLabel("更新说明")
     }
 }
 

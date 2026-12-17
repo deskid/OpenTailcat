@@ -2,7 +2,7 @@
 
 OpenTailcat is an Android app for self-hosted Tailcat exit gateways. It runs in one of two mutually exclusive roles:
 
-- **Client VPN**: takes a `tc...` token, captures device traffic on an Android TUN interface, terminates packets in gVisor, and proxies IPv4/IPv6 TCP, UDP, and DNS over WireGuard/Magicsock/DERP to the gateway.
+- **Client VPN**: takes a `tc...` token, captures selected apps' traffic on an Android TUN interface, terminates packets in gVisor, and proxies IPv4/IPv6 TCP, UDP, and DNS over WireGuard/Magicsock/DERP to the gateway.
 - **Exit node ("Share this phone")**: runs `tailcat.Server` in an ordinary `specialUse` foreground service (no `VpnService` or TUN), mints a one-session `tc...` code, and forwards guests' TCP/UDP out over the phone's own network.
 
 Project metadata:
@@ -52,7 +52,9 @@ Exit-node mode (only while the client tunnel is stopped):
                                          Internet
 ```
 
-Kotlin owns the UI, encrypted profile storage, `VpnService` and `ExitNodeService` lifecycles, notifications, split-tunnel exclusions, the GitHub self-updater, and speed-test UI/device-route measurement. Go owns the packet engine, token authority, gVisor stack, DNS/IPv6/MTU policy, telemetry, in-tunnel speed test, and exit-node forwarding. gomobile binds the Go package as `com.tailcat.golib.engine.Engine`, checked in at `app/libs/libtailcat.aar`.
+Kotlin owns the UI, encrypted profile storage, `VpnService` and `ExitNodeService` lifecycles, notifications, the split-tunnel allowlist, the GitHub self-updater, and speed-test UI/device-route measurement. Go owns the packet engine, token authority, gVisor stack, DNS/IPv6/MTU policy, telemetry, in-tunnel speed test, and exit-node forwarding. gomobile binds the Go package as `com.tailcat.golib.engine.Engine`, checked in at `app/libs/libtailcat.aar`.
+
+Per-app routing uses `VpnService.Builder.addAllowedApplication` for selected installed apps plus OpenTailcat itself. Require at least one installed app selected in **Settings > Apps**; use one snapshot for both warm and routed interfaces, and apply edits on the next connection. Android routes shared UIDs together; unselected apps use the device network unless lockdown blocks them. `splitTunnelIncludedApps` uses the independent `key_split_tunnel_included` preference. Old exclusion lists remain encrypted but do not affect routing or populate the allowlist; upgrades require selecting apps again.
 
 ## Repository map
 

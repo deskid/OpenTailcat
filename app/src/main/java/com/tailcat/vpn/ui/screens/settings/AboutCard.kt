@@ -23,9 +23,9 @@ import com.tailcat.vpn.ui.theme.TextSecondary
 internal fun AboutCard() {
     var showLicenses by remember { mutableStateOf(false) }
 
-    SettingsCard(icon = Icons.Default.Info, title = "About and licenses") {
+    SettingsCard(icon = Icons.Default.Info, title = "关于与开源许可") {
         Text(
-            "OpenTailcat • v${BuildConfig.VERSION_NAME}",
+            "OpenTailcat v${BuildConfig.VERSION_NAME}",
             style = MaterialTheme.typography.bodyMedium.copy(
                 color = TextPrimary,
                 fontWeight = FontWeight.SemiBold
@@ -33,12 +33,12 @@ internal fun AboutCard() {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            "Apache License 2.0. Gateway tokens are encrypted on this device.",
+            "采用 Apache 2.0 许可。连接令牌加密保存在本机。",
             style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
         )
         Spacer(Modifier.height(10.dp))
         OutlinedButton(onClick = { showLicenses = true }) {
-            Text("Open-source licenses")
+            Text("开源许可")
         }
     }
 

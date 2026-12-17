@@ -9,39 +9,39 @@ import com.tailcat.vpn.core.metrics.TrafficFormat
  * notification is visible to anyone who can see the lock screen.
  */
 object ExitNodeNotificationText {
-    const val TITLE = "Sharing this phone"
-    const val STARTING = "Starting…"
-    const val PENDING_TITLE = "Device connection request"
-    const val PENDING_TEXT = "Open OpenTailcat to review the request."
-    const val NO_LIMIT = "no time limit"
+    const val TITLE = "正在共享本机网络"
+    const val STARTING = "正在启动…"
+    const val PENDING_TITLE = "设备连接请求"
+    const val PENDING_TEXT = "打开 OpenTailcat 审核连接请求。"
+    const val NO_LIMIT = "不限时"
 
     /** Body of the ongoing notification while a session is live. */
     fun sharingText(stats: ExitNodeStats, nowSec: Long): String {
         val expires = stats.expiresUnixSec
-        val left = if (expires == null) NO_LIMIT else formatLeft(expires - nowSec) + " left"
+        val left = if (expires == null) NO_LIMIT else "剩余 " + formatLeft(expires - nowSec)
         val devices = stats.guests.count { it.activeFlows > 0 }
         val who = when {
-            stats.pending.isNotEmpty() -> "${stats.pending.size} waiting for approval"
-            devices == 1 -> "1 device"
-            devices > 1 -> "$devices devices"
-            else -> "no devices"
+            stats.pending.isNotEmpty() -> "${stats.pending.size} 台设备待批准"
+            devices == 1 -> "1 台设备"
+            devices > 1 -> "$devices 台设备"
+            else -> "暂无设备"
         }
-        return "$who · ${TrafficFormat.formatBytes(stats.totalBytes)} · $left"
+        return "$who，${TrafficFormat.formatBytes(stats.totalBytes)}，$left"
     }
 
     /** Body of the notification left behind when a session ends. */
     fun endedTitle(reason: ExitNodeEnd): String = when (reason) {
-        ExitNodeEnd.EXPIRED -> "Sharing finished"
-        ExitNodeEnd.STOPPED -> "Sharing stopped"
-        ExitNodeEnd.FAILED -> "Sharing could not continue"
+        ExitNodeEnd.EXPIRED -> "共享已到期"
+        ExitNodeEnd.STOPPED -> "共享已停止"
+        ExitNodeEnd.FAILED -> "共享无法继续"
     }
 
     fun formatLeft(seconds: Long): String {
         val s = seconds.coerceAtLeast(0)
         return when {
-            s >= 3600 -> "${s / 3600} h ${(s % 3600) / 60} min"
-            s >= 60 -> "${s / 60} min"
-            else -> "$s s"
+            s >= 3600 -> "${s / 3600} 小时 ${(s % 3600) / 60} 分钟"
+            s >= 60 -> "${s / 60} 分钟"
+            else -> "$s 秒"
         }
     }
 }

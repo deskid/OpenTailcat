@@ -96,7 +96,7 @@ class TailcatVpnService : VpnService() {
             // is validated; the start loop below retries the handshake instead.
             val validationError = app.tunnelController.validateStartRequest(requireOnline = false)
             if (profile == null || validationError != null) {
-                validationError ?: "No gateway profile is selected."
+                validationError ?: "尚未选择网关。"
             } else if (prepare(this) != null) {
                 // Sticky/always-on restores do not pass through the UI consent launcher.
                 // Consent can also be revoked between the UI callback and service start.
@@ -139,7 +139,7 @@ class TailcatVpnService : VpnService() {
             // startForeground executes later than startForegroundService, so the
             // controller's catch cannot handle Android rejecting this service.
             rejectStart(
-                error.message ?: "Android could not start the VPN service."
+                error.message ?: "Android 无法启动 VPN 服务。"
             )
             return START_NOT_STICKY
         }
@@ -241,7 +241,7 @@ class TailcatVpnService : VpnService() {
                     abandonStaleStart(epoch)
                     throw CancellationException("VPN start superseded by shutdown")
                 }
-                val message = error.message ?: "The VPN engine failed to start."
+                val message = error.message ?: "VPN 引擎启动失败。"
                 val permanent = error is PermanentStartFailure ||
                     StartRetry.isPermanentEngineError(message) ||
                     prepare(this) != null
@@ -373,7 +373,7 @@ class TailcatVpnService : VpnService() {
                 val profile = app.profileRepository.activeProfile.value
                 val validationError = app.tunnelController.validateStartRequest(requireOnline = false)
                 if (profile == null || validationError != null) {
-                    if (!failStart(epoch, validationError ?: "No gateway profile is selected.")) {
+                    if (!failStart(epoch, validationError ?: "尚未选择网关。")) {
                         abandonStaleStart(epoch)
                     }
                     return@launchSerializedStart
@@ -393,8 +393,13 @@ class TailcatVpnService : VpnService() {
         // Validate resolver IP before configuring VPN interface
         val dnsValidation = DnsValidator.validate(profile.customDns)
         if (dnsValidation !is DnsValidationResult.Valid) {
-            val reason = (dnsValidation as? DnsValidationResult.Invalid)?.reason ?: "unknown error"
-            throw PermanentStartFailure("Invalid DNS resolver in the profile: $reason")
+            val reason = (dnsValidation as? DnsValidationResult.Invalid)?.reason ?: "未知错误"
+            throw PermanentStartFailure("网关配置中的 DNS 服务器无效：$reason")
+        }
+
+        val includedApps = app.preferencesStore.splitTunnelIncludedApps
+        val allowedApps = SplitTunnelAllowlist.allowedPackages(includedApps, packageName) { pkg ->
+            runCatching { packageManager.getPackageInfo(pkg, 0) }.isSuccess
         }
 
         // Provide current validated Android LinkProperties, interface state, and DNS policy to native engine
@@ -427,11 +432,8 @@ class TailcatVpnService : VpnService() {
             app.tunnelEngine.getStats().ipv6Egress
         )?.let { throw PermanentStartFailure(it) }
 
-        // Snapshot once so warm and routed interfaces exclude the same apps.
-        val excludedApps = resolveExcludedApplications()
-
         val warm = establishAndAdopt(
-            vpnBuilder(profile, dnsValidation.ip, defaultRoutes = false, excludedApps),
+            vpnBuilder(profile, dnsValidation.ip, defaultRoutes = false, allowedApps),
             epoch
         )
         attachLive(app, warm, profile, dnsValidation.ip, epoch)
@@ -445,7 +447,7 @@ class TailcatVpnService : VpnService() {
         // Default routes are installed only while no shutdown is under way;
         // a shutdown that starts later finds and closes this TUN (F3).
         val routed = establishAndAdopt(
-            vpnBuilder(profile, dnsValidation.ip, defaultRoutes = true, excludedApps),
+            vpnBuilder(profile, dnsValidation.ip, defaultRoutes = true, allowedApps),
             epoch
         )
         if (routed.fd != warm.fd) {
@@ -460,7 +462,7 @@ class TailcatVpnService : VpnService() {
             checkNotShuttingDown(epoch)
             app.tunnelController.sessionFailureHandler = { _ -> reconnectAfterFailure() }
             app.tunnelController.onEngineConnected(metrics)
-            app.tunnelController.setAppliedExclusions(excludedApps.toSet())
+            app.tunnelController.setAppliedIncludedApps(includedApps)
             app.tunnelController.setAppliedBlockedCountries(blockedCountries)
             publishAlwaysOnStatus()
             startMetricsNotificationUpdater(profile, epoch)
@@ -497,7 +499,7 @@ class TailcatVpnService : VpnService() {
         synchronized(interfaceLock) {
             checkNotShuttingDown(epoch)
             val established = builder.establish()
-                ?: throw IllegalStateException("Android could not establish the VPN interface.")
+                ?: throw IllegalStateException("Android 无法建立 VPN 接口。")
             vpnInterface = established
             established
         }
@@ -515,27 +517,16 @@ class TailcatVpnService : VpnService() {
         app.tunnelEngine.updateNetworkState(buildNetworkStateJson(app, profile, dnsIp))
         val metrics = app.tunnelEngine.getStats()
         check(EngineHealth.shouldConnect(metrics, TunnelController.unixNow())) {
-            "The VPN engine did not become live after attaching the interface."
+            "VPN 接口已附加，但引擎未开始运行。"
         }
         return metrics
     }
-
-    /**
-     * Excluded apps bypass the VPN by design (split tunneling, not leak-free);
-     * see [SplitTunnelExclusions]. Stale package entries are skipped.
-     */
-    private fun resolveExcludedApplications(): List<String> =
-        SplitTunnelExclusions.validPackages(
-            TailcatApplication.instance.preferencesStore.splitTunnelExcludedApps
-        ) { pkg ->
-            runCatching { packageManager.getPackageInfo(pkg, 0) }.isSuccess
-        }
 
     private fun vpnBuilder(
         profile: GatewayProfile,
         dnsIp: String,
         defaultRoutes: Boolean,
-        excludedApps: List<String>
+        allowedApps: List<String>
     ): Builder {
         val builder = Builder()
             .setSession("OpenTailcat - ${profile.name}")
@@ -546,8 +537,8 @@ class TailcatVpnService : VpnService() {
         if (Build.VERSION.SDK_INT >= 29) {
             builder.setMetered(false)
         }
-        for (pkg in excludedApps) {
-            builder.addDisallowedApplication(pkg)
+        for (pkg in allowedApps) {
+            builder.addAllowedApplication(pkg)
         }
         if (defaultRoutes) {
             builder.addDnsServer(dnsIp)
@@ -623,7 +614,7 @@ class TailcatVpnService : VpnService() {
         pendingNativeStop = stopSignal
         TailcatApplication.instance.tunnelController.sessionFailureHandler = null
         TailcatApplication.instance.tunnelController.setAlwaysOnStatus(null)
-        TailcatApplication.instance.tunnelController.setAppliedExclusions(null)
+        TailcatApplication.instance.tunnelController.setAppliedIncludedApps(null)
         TailcatApplication.instance.tunnelController.setAppliedBlockedCountries(null)
         synchronized(startLock) { startJob?.cancel() }
         metricsCollectorJob?.cancel()
@@ -695,7 +686,7 @@ class TailcatVpnService : VpnService() {
 
     companion object {
         const val VPN_PERMISSION_REQUIRED =
-            "VPN permission is required before the connection can start."
+            "请先授予 VPN 权限，再开始连接。"
         const val ACTION_START_VPN = "com.tailcat.vpn.ACTION_START"
         const val ACTION_STOP_VPN = "com.tailcat.vpn.ACTION_STOP"
         const val EXTRA_USER_INITIATED = "com.tailcat.vpn.extra.USER_INITIATED"

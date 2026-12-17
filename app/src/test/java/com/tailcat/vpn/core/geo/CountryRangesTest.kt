@@ -69,7 +69,7 @@ class CountryRangesTest {
         for (bad in listOf("cn 1.0.0.0/24", "CNX 1.0.0.0/24", "C 1.0.0.0/24", "12 x", "CN\t1.0.0.0/24")) {
             val data = "# header\nAD 2.0.0.0/8\n$bad\n"
             val countries = assertThrows(CountryRangesException::class.java) { ranges(data).countries() }
-            assertTrue("names the line: ${countries.message}", countries.message!!.contains("line 3"))
+            assertTrue("names the line: ${countries.message}", countries.message!!.contains("第 3 行"))
             assertThrows(CountryRangesException::class.java) { ranges(data).prefixesFor(setOf("AD")) }
         }
     }

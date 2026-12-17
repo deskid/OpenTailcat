@@ -87,7 +87,7 @@ class TrafficFormatTest {
             rxRateKbps = 8_000, // 1,000,000 B/s
         )
         val text = TrafficFormat.connectedNotificationContent(metrics)
-        assertTrue(text.contains("DERP Relay #302"))
+        assertTrue(text.contains("DERP 中继 #302"))
         assertTrue(text.contains("(18ms)"))
         assertTrue("expected live download rate, got: $text", text.contains("⬇ 8.0 Mb/s"))
         assertTrue("expected live upload rate, got: $text", text.contains("⬆ 120 kb/s"))
@@ -103,6 +103,6 @@ class TrafficFormatTest {
             rxRateKbps = 0,
         )
         val text = TrafficFormat.connectedNotificationContent(metrics)
-        assertEquals("Direct P2P | ⬇ 0 kb/s  ⬆ 0 kb/s", text)
+        assertEquals("P2P 直连 | ⬇ 0 kb/s  ⬆ 0 kb/s", text)
     }
 }

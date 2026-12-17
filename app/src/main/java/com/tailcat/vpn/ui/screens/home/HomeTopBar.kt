@@ -71,7 +71,7 @@ fun HomeTopBar(
                     style = MaterialTheme.typography.headlineLarge
                 )
                 Text(
-                    text = "Tailcat gateway client",
+                    text = "Tailcat 网关客户端",
                     style = MaterialTheme.typography.labelMedium
                 )
             }
@@ -85,7 +85,7 @@ fun HomeTopBar(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Speed,
-                        contentDescription = "Speed test",
+                        contentDescription = "测速",
                         tint = AccentCyan
                     )
                 }
@@ -98,7 +98,7 @@ fun HomeTopBar(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Settings,
-                        contentDescription = "Settings",
+                        contentDescription = "设置",
                         tint = TextSecondary
                     )
                 }
@@ -121,13 +121,13 @@ fun HomeTopBar(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.SignalWifiOff,
-                        contentDescription = "Offline",
+                        contentDescription = "离线",
                         tint = RedDegraded,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "No internet connection. Connect to Wi-Fi or mobile data.",
+                        text = "网络不可用，请连接 Wi-Fi 或开启移动数据。",
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodySmall.copy(

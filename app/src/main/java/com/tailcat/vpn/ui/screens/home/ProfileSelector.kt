@@ -73,13 +73,13 @@ fun ProfileSelector(
         ) {
             Icon(
                 imageVector = Icons.Default.Router,
-                contentDescription = "Profile",
+                contentDescription = "网关配置",
                 tint = if (activeProfile != null) AccentCyan else TextMuted,
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = activeProfile?.name ?: "No gateway paired",
+                text = activeProfile?.name ?: "尚未添加网关",
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium.copy(
@@ -91,7 +91,7 @@ fun ProfileSelector(
             Spacer(modifier = Modifier.width(4.dp))
             Icon(
                 imageVector = Icons.Default.KeyboardArrowDown,
-                contentDescription = "Select",
+                contentDescription = "选择网关",
                 tint = TextSecondary,
                 modifier = Modifier.size(18.dp)
             )
@@ -104,7 +104,7 @@ fun ProfileSelector(
         ) {
             if (profiles.isEmpty()) {
                 DropdownMenuItem(
-                    text = { Text("No saved profiles", color = TextSecondary) },
+                    text = { Text("暂无网关配置", color = TextSecondary) },
                     onClick = {
                         showProfileDropdown = false
                         onAddProfile()
@@ -121,7 +121,7 @@ fun ProfileSelector(
                                     fontWeight = if (profile.id == activeProfile?.id) FontWeight.Bold else FontWeight.Normal
                                 )
                                 Text(
-                                    text = "Region ${profile.derpRegionId ?: "Default"}",
+                                    text = "中继区域：${profile.derpRegionId ?: "默认"}",
                                     color = TextMuted,
                                     fontSize = 11.sp
                                 )
@@ -141,7 +141,7 @@ fun ProfileSelector(
                                 ) {
                                     Icon(
                                         Icons.Default.QrCode2,
-                                        contentDescription = "Show QR code for ${profile.name}",
+                                        contentDescription = "显示 ${profile.name} 的二维码",
                                         tint = AccentCyan
                                     )
                                 }
@@ -153,7 +153,7 @@ fun ProfileSelector(
                                 ) {
                                     Icon(
                                         Icons.Default.DeleteOutline,
-                                        contentDescription = "Delete ${profile.name}",
+                                        contentDescription = "删除 ${profile.name}",
                                         tint = RedDegraded
                                     )
                                 }
@@ -163,7 +163,7 @@ fun ProfileSelector(
                 }
                 HorizontalDivider(color = BorderSubtle)
                 DropdownMenuItem(
-                    text = { Text("Add another gateway", color = AccentCyan) },
+                    text = { Text("添加网关", color = AccentCyan) },
                     leadingIcon = {
                         Icon(Icons.Default.Add, contentDescription = null, tint = AccentCyan)
                     },
@@ -194,22 +194,22 @@ fun DeleteProfileDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceElevated,
-        title = { Text("Delete ${profile.name}?", color = TextPrimary) },
+        title = { Text("删除 ${profile.name}？", color = TextPrimary) },
         text = {
             Text(
-                "The token will be removed from this device and cannot be recovered here. " +
-                    "An active connection to this gateway will be disconnected.",
+                "连接令牌将从本机删除，无法在此恢复。" +
+                    "如果正在使用此网关，连接也会断开。",
                 color = TextSecondary
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Delete", color = RedDegraded)
+                Text("删除", color = RedDegraded)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = TextSecondary)
+                Text("取消", color = TextSecondary)
             }
         }
     )

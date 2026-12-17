@@ -31,14 +31,14 @@ class TelemetryDisplayTest {
     @Test
     fun degradedIsNotDescribedAsRelaying() {
         val label = TelemetryDisplay.statusLabel(TunnelState.DEGRADED, deviceOffline = false, engineAvailable = true)
-        assertEquals("DEGRADED • GATEWAY NOT RESPONDING", label)
-        assertFalse(label.contains("RELAY"))
+        assertEquals("连接异常，网关无响应", label)
+        assertFalse(label.contains("中继"))
     }
 
     @Test
     fun reconnectingIsNotCalledRoaming() {
         assertEquals(
-            "RECONNECTING...",
+            "正在重新连接…",
             TelemetryDisplay.statusLabel(TunnelState.RECONNECTING, deviceOffline = false, engineAvailable = true)
         )
     }
@@ -47,15 +47,15 @@ class TelemetryDisplayTest {
     fun staleDiscoHidesLastTransportAndRtt() {
         val m = live(transport = TransportType.DIRECT_P2P, discoStale = true, lastDiscoOk = 955L)
         assertEquals(TelemetryDisplay.Path.NOT_RESPONDING, TelemetryDisplay.transport(m).path)
-        assertEquals("no reply for 45s", TelemetryDisplay.rtt(m, 1_000L))
-        assertEquals("no reply", TelemetryDisplay.rtt(live(discoStale = true), 1_000L))
+        assertEquals("45 秒无响应", TelemetryDisplay.rtt(m, 1_000L))
+        assertEquals("无响应", TelemetryDisplay.rtt(live(discoStale = true), 1_000L))
     }
 
     @Test
     fun freshSessionShowsTransportAndRtt() {
-        assertEquals(TelemetryDisplay.Transport(TelemetryDisplay.Path.RELAY, "DERP RELAY (region 1)"),
+        assertEquals(TelemetryDisplay.Transport(TelemetryDisplay.Path.RELAY, "DERP 中继（区域 1）"),
             TelemetryDisplay.transport(live()))
-        assertEquals("DIRECT P2P", TelemetryDisplay.transport(live(transport = TransportType.DIRECT_P2P)).text)
+        assertEquals("P2P 直连", TelemetryDisplay.transport(live(transport = TransportType.DIRECT_P2P)).text)
         assertEquals("23 ms (±2)", TelemetryDisplay.rtt(live(), 1_000L))
         assertEquals("23 ms", TelemetryDisplay.rtt(live(jitter = null), 1_000L))
         assertEquals("—", TelemetryDisplay.rtt(live(transport = TransportType.UNKNOWN), 1_000L))

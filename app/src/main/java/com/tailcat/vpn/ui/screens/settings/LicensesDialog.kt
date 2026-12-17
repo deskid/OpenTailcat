@@ -40,7 +40,7 @@ private const val NOTICES_ASSET = "THIRD_PARTY_NOTICES.txt"
 private fun readNotices(context: Context): List<String> =
     runCatching {
         context.assets.open(NOTICES_ASSET).bufferedReader().use { it.readLines() }
-    }.getOrElse { listOf("The license notices could not be loaded.") }
+    }.getOrElse { listOf("无法加载开源许可声明。") }
 
 /** Full-screen list of the third-party notices shipped in the APK. */
 @Composable
@@ -63,18 +63,18 @@ internal fun LicensesDialog(onDismiss: () -> Unit) {
                         .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 4.dp)
                 ) {
                     Text(
-                        "Open-source licenses",
+                        "开源许可",
                         style = MaterialTheme.typography.titleMedium.copy(color = TextPrimary),
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, "Close", tint = TextPrimary)
+                        Icon(Icons.Default.Close, "关闭", tint = TextPrimary)
                     }
                 }
                 val loaded = lines
                 if (loaded == null) {
                     Text(
-                        "Loading…",
+                        "正在加载…",
                         style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
                         modifier = Modifier.padding(16.dp)
                     )

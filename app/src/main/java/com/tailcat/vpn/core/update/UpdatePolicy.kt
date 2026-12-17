@@ -58,10 +58,10 @@ object UpdatePolicy {
 
     /** Returns null when [asset] may be downloaded, otherwise the reason to refuse. */
     fun assetRejection(asset: ReleaseAsset): String? = when {
-        !isSafeApkName(asset.name) -> "The release asset has an unexpected name."
-        asset.size <= 0 || asset.size > MAX_APK_BYTES -> "The release asset has an unexpected size."
-        asset.sha256 == null -> "The release has no SHA-256 digest. The download was refused."
-        !isAllowedDownloadUrl(asset.browserDownloadUrl) -> "The release asset is not hosted on GitHub."
+        !isSafeApkName(asset.name) -> "更新包文件名异常。"
+        asset.size <= 0 || asset.size > MAX_APK_BYTES -> "更新包大小异常。"
+        asset.sha256 == null -> "此版本未提供 SHA-256 校验值，已拒绝下载。"
+        !isAllowedDownloadUrl(asset.browserDownloadUrl) -> "更新包未托管在 GitHub 上。"
         else -> null
     }
 
@@ -101,10 +101,10 @@ object UpdatePolicy {
         archiveHistory: List<String>?,
         trusted: Set<String> = TRUSTED_SIGNER_SHA256
     ): String? {
-        if (archiveCurrent.isEmpty()) return "The downloaded APK has no readable signature."
-        if (installedCurrent.isEmpty()) return "The signing certificate of this app could not be read."
+        if (archiveCurrent.isEmpty()) return "无法读取下载 APK 的签名。"
+        if (installedCurrent.isEmpty()) return "无法读取当前应用的签名证书。"
         if (!trusted.containsAll(archiveCurrent)) {
-            return "The APK is not signed with a trusted OpenTailcat release key."
+            return "APK 未使用受信任的 OpenTailcat 发布密钥签名。"
         }
         if (archiveCurrent == installedCurrent) return null
         val rotatesFromInstalled = installedCurrent.size == 1 &&
@@ -115,7 +115,7 @@ object UpdatePolicy {
         return if (rotatesFromInstalled) {
             null
         } else {
-            "The APK is not signed with this app's key; installation would fail."
+            "APK 的签名与当前应用不兼容，无法安装更新。"
         }
     }
 }

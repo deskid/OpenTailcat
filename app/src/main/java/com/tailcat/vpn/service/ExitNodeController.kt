@@ -58,7 +58,7 @@ class ExitNodeController(
 
     /** For the client side of the interlock: why the VPN must not start now, or null. */
     fun startBlockReason(): String? =
-        if (isActive) "Stop sharing before connecting. Sharing and the VPN cannot run simultaneously." else null
+        if (isActive) "请先停止共享再连接 VPN。共享网络和 VPN 不能同时运行。" else null
 
     /**
      * Starts a session. Returns a user-facing refusal, or null once sharing is
@@ -69,11 +69,11 @@ class ExitNodeController(
         synchronized(interlockLock) {
             synchronized(lock) {
                 if (!engine.availability.isAvailable) return engine.availability.message
-                if (isActive) return "Sharing is already active."
+                if (isActive) return "网络共享已在运行。"
                 // Order matters: claiming the slot first means a VPN start that
                 // checks startBlockReason() after this point is refused.
                 if (tunnelState() != TunnelState.DISCONNECTED) {
-                    return "Disconnect the VPN first. Sharing and the VPN cannot run simultaneously."
+                    return "请先断开 VPN。共享网络和 VPN 不能同时运行。"
                 }
                 gen = ++generation
                 statsFailures = 0
@@ -89,7 +89,7 @@ class ExitNodeController(
             token = engine.start(config)
             stats = ExitNodeStats.parse(engine.statsJson())
         } catch (e: Exception) {
-            val message = e.message?.takeIf { it.isNotBlank() } ?: "Sharing could not start."
+            val message = e.message?.takeIf { it.isNotBlank() } ?: "无法启动网络共享。"
             val shouldStop = synchronized(lock) {
                 if (generation == gen) {
                     _state.value = ExitNodeUiState.Ended(ExitNodeEnd.FAILED, message)
@@ -106,7 +106,7 @@ class ExitNodeController(
             if (generation != gen) {
                 // Stopped while starting: discard the session we just built.
                 runCatching { engine.stop() }
-                return "Sharing was cancelled."
+                return "网络共享已取消。"
             }
             _state.value = ExitNodeUiState.Sharing(token, stats)
         }
@@ -122,7 +122,7 @@ class ExitNodeController(
             // Never show stale numbers as live: after a few misses, say so.
             val failures = synchronized(lock) { ++statsFailures }
             if (failures >= MAX_STATS_FAILURES) {
-                end(current, ExitNodeEnd.FAILED, "Lost contact with the sharing engine. Sharing stopped.")
+                end(current, ExitNodeEnd.FAILED, "无法联系共享引擎，已停止共享。")
             }
             return
         }
@@ -132,11 +132,11 @@ class ExitNodeController(
         val startMono = synchronized(lock) { startedMonoSec }
         when {
             tunnelState() != TunnelState.DISCONNECTED ->
-                end(current, ExitNodeEnd.STOPPED, "The VPN connected, so sharing was stopped.")
+                end(current, ExitNodeEnd.STOPPED, "VPN 已连接，因此已停止共享。")
             stats.isExpired || (ttl != null && monoSec() - startMono >= ttl) ->
-                end(current, ExitNodeEnd.EXPIRED, "The sharing period has ended. The code is no longer valid.")
+                end(current, ExitNodeEnd.EXPIRED, "共享已到期，连接码已失效。")
             !stats.isRunning ->
-                end(current, ExitNodeEnd.STOPPED, "Sharing stopped.")
+                end(current, ExitNodeEnd.STOPPED, "共享已停止。")
             else -> synchronized(lock) {
                 // Only publish for the session we polled.
                 if (_state.value === current) _state.value = current.copy(stats = stats)
@@ -150,7 +150,7 @@ class ExitNodeController(
         synchronized(lock) {
             wasActive = isActive
             generation++
-            if (wasActive) _state.value = ExitNodeUiState.Ended(ExitNodeEnd.STOPPED, "Sharing stopped.")
+            if (wasActive) _state.value = ExitNodeUiState.Ended(ExitNodeEnd.STOPPED, "共享已停止。")
         }
         // Outside the lock: native Close is bounded but not instant, and a
         // concurrent start() must be able to observe the new generation.
@@ -165,7 +165,7 @@ class ExitNodeController(
             if (generation != expectedGen) return
             val wasActive = isActive
             generation++
-            if (wasActive) _state.value = ExitNodeUiState.Ended(ExitNodeEnd.STOPPED, "Sharing stopped.")
+            if (wasActive) _state.value = ExitNodeUiState.Ended(ExitNodeEnd.STOPPED, "共享已停止。")
         }
         runCatching { engine.stop() }
     }
@@ -195,13 +195,13 @@ class ExitNodeController(
     fun revoke(deviceKey: String): String? = deviceAction { engine.revoke(deviceKey) }
 
     private inline fun deviceAction(block: () -> Unit): String? {
-        if (_state.value !is ExitNodeUiState.Sharing) return "Sharing is not active."
+        if (_state.value !is ExitNodeUiState.Sharing) return "网络共享未启动。"
         return try {
             block()
             refresh() // show the change now rather than on the next tick
             null
         } catch (e: Exception) {
-            e.message?.takeIf { it.isNotBlank() } ?: "The request failed."
+            e.message?.takeIf { it.isNotBlank() } ?: "请求失败。"
         }
     }
 

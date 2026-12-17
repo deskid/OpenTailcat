@@ -68,7 +68,7 @@ data class EngineCapabilities(
             val json = JSONObject(raw)
             val unknown = json.keys().asSequence().filterNot { it in KNOWN_FIELDS }.sorted().toList()
             if (unknown.isNotEmpty()) {
-                error("VPN engine advertised unknown capability fields: ${unknown.joinToString()}")
+                error("VPN 引擎提供了未知能力字段：${unknown.joinToString()}")
             }
             return EngineCapabilities(
                 apiVersion = json.optInt("apiVersion", 0),
@@ -105,13 +105,13 @@ class TunnelEngine : NativeEngine {
 
     override fun prepare(token: String) {
         check(availability.isAvailable) { availability.message }
-        require(token.isNotBlank()) { "Connection token is empty" }
+        require(token.isNotBlank()) { "连接令牌为空" }
         call("prepare") { Engine.prepare(token) }
     }
 
     override fun attachTun(tunFd: Int) {
         check(availability.isAvailable) { availability.message }
-        require(tunFd >= 0) { "Invalid TUN file descriptor" }
+        require(tunFd >= 0) { "TUN 文件描述符无效" }
         call("attachTun") { Engine.attachTun(tunFd.toLong()) }
     }
 
@@ -163,7 +163,7 @@ class TunnelEngine : NativeEngine {
     override fun getStats(): NetworkMetrics {
         check(availability.isAvailable) { availability.message }
         val raw = call("getStatsJSON") { Engine.getStatsJSON() }
-            ?: error("Tunnel engine returned invalid telemetry")
+            ?: error("VPN 引擎返回的运行数据无效")
         return NetworkMetrics.fromJson(raw)
     }
 
@@ -189,17 +189,17 @@ class TunnelEngine : NativeEngine {
         if (!loaded) {
             return EngineAvailability(
                 isAvailable = false,
-                message = "VPN engine is not installed in this build"
+                message = "此版本未安装 VPN 引擎"
             )
         }
 
         return runCatching {
             val raw = call("getCapabilitiesJSON") { Engine.getCapabilitiesJSON() }
-                ?: error("VPN engine returned invalid capabilities")
+                ?: error("VPN 引擎返回的能力信息无效")
             val caps = EngineCapabilities.fromJson(raw)
 
             if (caps.apiVersion < EngineCapabilities.REQUIRED_API_VERSION) {
-                error("VPN engine API version ${caps.apiVersion} is outdated (requires v${EngineCapabilities.REQUIRED_API_VERSION}); failing closed")
+                error("VPN 引擎 API 版本 ${caps.apiVersion} 已过时，需要 v${EngineCapabilities.REQUIRED_API_VERSION}，已拒绝连接")
             }
             if (!caps.satisfiesRouteRequirements()) {
                 val missing = mutableListOf<String>()
@@ -214,11 +214,11 @@ class TunnelEngine : NativeEngine {
                 if (!caps.dns) missing.add("dns")
                 if (!caps.liveStats) missing.add("liveStats")
                 if (!caps.cancelSafeLifecycle) missing.add("cancelSafeLifecycle")
-                error("VPN engine data plane is not production-ready (missing: ${missing.joinToString(", ")})")
+                error("VPN 引擎缺少必要的数据转发能力（${missing.joinToString(", ")}）")
             }
 
-            EngineAvailability(true, "VPN engine ready", testRouting = caps.testRouting)
-        }.getOrElse { EngineAvailability(false, it.message ?: "VPN engine is unavailable") }
+            EngineAvailability(true, "VPN 引擎已就绪", testRouting = caps.testRouting)
+        }.getOrElse { EngineAvailability(false, it.message ?: "VPN 引擎不可用") }
     }
 
     /**
@@ -232,7 +232,7 @@ class TunnelEngine : NativeEngine {
         } catch (error: LinkageError) {
             throw IllegalStateException("VPN engine is missing $name", error)
         } catch (error: Exception) {
-            throw IllegalStateException(error.message ?: "VPN engine operation failed", error)
+            throw IllegalStateException(error.message ?: "VPN 引擎操作失败", error)
         }
     }
 }

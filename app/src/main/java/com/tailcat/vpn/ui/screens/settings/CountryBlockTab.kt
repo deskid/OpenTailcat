@@ -76,7 +76,7 @@ internal fun CountryBlockTab(
             value = query,
             onValueChange = onQueryChange,
             singleLine = true,
-            placeholder = { Text("Search countries", color = TextMuted) },
+            placeholder = { Text("搜索国家或国家代码", color = TextMuted) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 10.dp)
@@ -91,12 +91,9 @@ internal fun CountryBlockTab(
                 val tunnelState by app.tunnelController.tunnelState.collectAsStateWithLifecycle()
                 val applied by app.tunnelController.appliedBlockedCountries.collectAsStateWithLifecycle()
                 Text(
-                    "Connections from apps to blocked countries are refused and fail immediately. " +
-                        "This filter is best effort: ranges are attributed to the country where a " +
-                        "registry allocated them, so sites served from CDNs or cloud providers in " +
-                        "other countries are not blocked. The list updates only with app releases. " +
-                        "If the configured DNS resolver is in a blocked country, the connection will " +
-                        "not start. Changes apply the next time the tunnel starts.",
+                    "应用访问所选国家 IP 的连接会被立即拒绝。此过滤尽力而为：国家依据网段分配记录，" +
+                        "可能与实际位置不同；使用其他国家 CDN 或云服务的网站可能不受影响。" +
+                        "国家数据随应用更新。DNS 服务器位于所选国家时，VPN 不会启动。更改在下次连接时生效。",
                     style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary),
                     modifier = Modifier.padding(bottom = 12.dp, top = 6.dp)
                 )
@@ -104,31 +101,31 @@ internal fun CountryBlockTab(
                     applied != null && blocked != applied
                 ) {
                     Text(
-                        "The country list changed while the tunnel is active. Disconnect and reconnect to apply it.",
+                        "屏蔽国家列表已更改，请断开并重新连接后生效。",
                         style = MaterialTheme.typography.bodySmall.copy(color = YellowWarning),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                 } else if (tunnelState != TunnelState.DISCONNECTED) {
                     Text(
-                        "Changes take effect on the next connection.",
+                        "更改将在下次连接时生效。",
                         style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                 }
                 if (loadFailed) {
                     Text(
-                        "The country data could not be read. " +
+                        "无法读取国家数据。" +
                             if (blocked.isEmpty()) {
-                                "Reinstall the app to restore it."
+                                "请重新安装应用以恢复数据。"
                             } else {
-                                "The selection is preserved, but connections will not start until the data is restored or the selection is cleared."
+                                "已保留所选国家；恢复数据或清空选择前，VPN 不会启动。"
                             },
                         style = MaterialTheme.typography.bodySmall.copy(color = YellowWarning),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                 } else if (countries == null) {
                     Text(
-                        "Loading countries…",
+                        "正在加载国家列表…",
                         style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
@@ -143,12 +140,12 @@ internal fun CountryBlockTab(
                     ) {
                         Text(
                             // Names need the data; fall back to the saved codes.
-                            "Blocking: " + blockedNames.ifEmpty { blocked.sorted() }.joinToString(),
+                            "已屏蔽：" + blockedNames.ifEmpty { blocked.sorted() }.joinToString("、"),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
                         TextButton(onClick = { onBlockedChange(emptySet()) }) {
-                            Text("Clear", color = AccentCyan)
+                            Text("清空", color = AccentCyan)
                         }
                     }
                 }
@@ -178,7 +175,7 @@ internal fun CountryBlockTab(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(item.name, style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            "${item.code} · ${"%,d".format(item.prefixCount)} ranges",
+                            "${item.code}（${"%,d".format(item.prefixCount)} 个网段）",
                             style = MaterialTheme.typography.labelMedium.copy(color = TextMuted)
                         )
                     }

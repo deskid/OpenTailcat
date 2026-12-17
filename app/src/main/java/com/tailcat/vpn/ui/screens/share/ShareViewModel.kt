@@ -26,11 +26,11 @@ import kotlinx.coroutines.launch
  * stops it and is allowed only with approval admission.
  */
 enum class ShareDuration(val label: String, val seconds: Long?) {
-    QUARTER_HOUR("15 min", 15 * 60L),
-    HOUR("1 hour", 60 * 60L),
-    FOUR_HOURS("4 hours", 4 * 60 * 60L),
-    DAY("24 hours", ExitNodeConfig.MAX_TTL_SECONDS),
-    NO_LIMIT("No time limit", null);
+    QUARTER_HOUR("15 分钟", 15 * 60L),
+    HOUR("1 小时", 60 * 60L),
+    FOUR_HOURS("4 小时", 4 * 60 * 60L),
+    DAY("24 小时", ExitNodeConfig.MAX_TTL_SECONDS),
+    NO_LIMIT("不限时", null);
 
     val isTimed: Boolean get() = seconds != null
 }

@@ -23,7 +23,7 @@ import com.tailcat.vpn.ui.theme.TextSecondary
 
 @Composable
 internal fun DiagnosticsCard(debugMode: Boolean, onDebugModeChange: (Boolean) -> Unit) {
-    SettingsCard(icon = Icons.Default.BugReport, title = "Diagnostics") {
+    SettingsCard(icon = Icons.Default.BugReport, title = "诊断") {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -36,7 +36,7 @@ internal fun DiagnosticsCard(debugMode: Boolean, onDebugModeChange: (Boolean) ->
                 )
         ) {
             Text(
-                "Detailed failure reports",
+                "详细故障报告",
                 style = MaterialTheme.typography.bodyMedium.copy(color = TextPrimary),
                 modifier = Modifier.weight(1f)
             )
@@ -48,10 +48,9 @@ internal fun DiagnosticsCard(debugMode: Boolean, onDebugModeChange: (Boolean) ->
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            "When enabled, failure banners include the cause and a telemetry snapshot (state, " +
-                "transport, health age, and counters). From the next connection, the engine also " +
-                "writes full logs, including public and local IP addresses, to the system log. " +
-                "Disabled by default; routing and lockdown are unaffected.",
+            "开启后，故障提示会显示原因和运行数据，包括状态、传输方式、健康检查时间和流量计数。" +
+                "下次连接起，引擎还会向系统日志写入完整日志，其中包含公网和本地 IP 地址。" +
+                "默认关闭，不影响路由和断网保护。",
             style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
         )
     }

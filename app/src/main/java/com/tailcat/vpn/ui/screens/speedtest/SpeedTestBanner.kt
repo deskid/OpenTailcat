@@ -6,11 +6,11 @@ import com.tailcat.vpn.core.speedtest.SpeedTestStage
 /** Which path the speed test measures, stated before and after a run. */
 object SpeedTestBanner {
     const val GATEWAY =
-        "Gateway benchmark: traffic is measured through the connected gateway."
+        "网关测速：测量通过当前网关的网络速度。"
     const val DEVICE =
-        "Device benchmark: the tunnel is off, so this measures the device's own network path."
+        "本机测速：VPN 已断开，测量本机网络速度。"
     const val HALF_UP =
-        "The tunnel is not connected. This run uses device routes, which enter the VPN interface while it is active; it is not a gateway measurement."
+        "隧道尚未连接。本次测速使用本机路由，若 VPN 接口仍存在，流量会进入该接口；结果不代表网关速度。"
 
     fun text(stage: SpeedTestStage, viaGateway: Boolean, tunnelState: TunnelState): String = when {
         // A started or finished run reports the path it actually used.

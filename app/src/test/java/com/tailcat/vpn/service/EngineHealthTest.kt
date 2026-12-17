@@ -37,7 +37,7 @@ class EngineHealthTest {
         assertTrue(reason is EngineHealth.TeardownReason.PumpFailed)
         assertEquals("gVisor output pump exited", (reason as EngineHealth.TeardownReason.PumpFailed).detail)
         assertTrue(
-            EngineHealth.shortCause(reason).contains("engine packet pump failed")
+            EngineHealth.shortCause(reason).contains("引擎数据转发失败")
         )
     }
 
@@ -109,7 +109,7 @@ class EngineHealthTest {
         val silent = base.copy(discoStale = true, lastDiscoOkUnixSec = 1_000L - EngineHealth.GATEWAY_LOSS_SEC)
         val reason = EngineHealth.teardownReason(silent, 1_000L)
         assertEquals(EngineHealth.TeardownReason.GatewayLost(EngineHealth.GATEWAY_LOSS_SEC), reason)
-        assertTrue(EngineHealth.shortCause(reason).contains("gateway not responding"))
+        assertTrue(EngineHealth.shortCause(reason).contains("网关已"))
         assertEquals(0, EngineHealth.nextStalePollCount(reason, 2))
     }
 

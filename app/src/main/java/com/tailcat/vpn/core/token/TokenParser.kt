@@ -85,9 +85,9 @@ data class ParsedToken(
      */
     val regionDisplayName: String
         get() = when {
-            hasEmbeddedRegion -> "Embedded DERP map"
-            derpRegionId == null -> "Default DERP"
-            else -> "DERP region $derpRegionId"
+            hasEmbeddedRegion -> "内嵌 DERP 中继配置"
+            derpRegionId == null -> "默认 DERP 中继"
+            else -> "DERP 中继区域 $derpRegionId"
         }
 
     override fun equals(other: Any?): Boolean {
@@ -134,7 +134,7 @@ object TokenParser {
                 if (parsed.isExpired) {
                     TokenValidationState.Expired(
                         parsed = parsed,
-                        expiredDate = parsed.expirationFormatted ?: "in the past"
+                        expiredDate = parsed.expirationFormatted ?: "此前"
                     )
                 } else {
                     TokenValidationState.Valid(parsed)
@@ -143,7 +143,7 @@ object TokenParser {
             TokenClassification.EXPIRED -> {
                 TokenValidationState.Expired(
                     parsed = parsed,
-                    expiredDate = parsed.expirationFormatted ?: "in the past"
+                    expiredDate = parsed.expirationFormatted ?: "此前"
                 )
             }
             TokenClassification.LEGACY_REISSUE_REQUIRED -> {
@@ -151,7 +151,7 @@ object TokenParser {
             }
             TokenClassification.INVALID -> {
                 TokenValidationState.Invalid(
-                    reason = parsed.errorMessage ?: "Invalid token format",
+                    reason = parsed.errorMessage ?: "连接令牌格式无效",
                     errorCode = parsed.errorCode
                 )
             }
@@ -168,7 +168,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_TOKEN_LENGTH,
-                errorMessage = "token cannot be empty"
+                errorMessage = "连接令牌不能为空"
             )
         }
 
@@ -177,7 +177,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_TOKEN_LENGTH,
-                errorMessage = "token exceeds maximum length"
+                errorMessage = "连接令牌超过最大长度"
             )
         }
 
@@ -187,7 +187,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_WHITESPACE,
-                errorMessage = "token must not contain leading or trailing whitespace"
+                errorMessage = "连接令牌开头和末尾不能包含空白字符"
             )
         }
 
@@ -200,7 +200,7 @@ object TokenParser {
                     rawToken = input,
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_WHITESPACE,
-                    errorMessage = "token must not contain interior whitespace; remove line breaks or spaces introduced when pasting"
+                    errorMessage = "连接令牌中不能包含空白字符，请移除粘贴时产生的换行或空格"
                 )
             }
         }
@@ -211,7 +211,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_INVALID_PREFIX,
-                errorMessage = "token must start with exact lowercase \"tc\" prefix"
+                errorMessage = "连接令牌必须以小写 tc 开头"
             )
         }
 
@@ -221,7 +221,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_TOKEN_LENGTH,
-                errorMessage = "token payload cannot be empty"
+                errorMessage = "连接令牌内容不能为空"
             )
         }
 
@@ -232,7 +232,7 @@ object TokenParser {
                     rawToken = input,
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_BASE64_PADDED,
-                    errorMessage = "Base64URL padding '=' is forbidden; upstream requires unpadded base64.RawURLEncoding"
+                    errorMessage = "连接令牌不能包含 Base64URL 填充字符 ="
                 )
             }
             val valid = (c in 'A'..'Z') || (c in 'a'..'z') || (c in '0'..'9') || c == '-' || c == '_'
@@ -241,7 +241,7 @@ object TokenParser {
                     rawToken = input,
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_BASE64_CHAR,
-                    errorMessage = "invalid character '$c' in Base64URL token payload"
+                    errorMessage = "连接令牌包含无效的 Base64URL 字符 '$c'"
                 )
             }
         }
@@ -251,7 +251,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_BASE64_DECODE,
-                errorMessage = "invalid unpadded Base64URL length (mod 4 is 1)"
+                errorMessage = "连接令牌的 Base64URL 长度无效"
             )
         }
 
@@ -267,7 +267,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_BASE64_DECODE,
-                errorMessage = "base64 decode: ${e.message}"
+                errorMessage = "Base64 解码失败：${e.message}"
             )
         }
 
@@ -276,7 +276,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_CBOR_TOO_LARGE,
-                errorMessage = "CBOR payload exceeds maximum size"
+                errorMessage = "CBOR 内容超过最大长度"
             )
         }
 
@@ -295,7 +295,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_CBOR_MALFORMED,
-                errorMessage = e.message ?: "CBOR malformed"
+                errorMessage = e.message ?: "CBOR 格式无效"
             )
         }
 
@@ -316,7 +316,7 @@ object TokenParser {
                     rawToken = input,
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_UNKNOWN_FIELD,
-                    errorMessage = "unknown token field \"$k\""
+                    errorMessage = "连接令牌包含未知字段 $k"
                 )
             }
 
@@ -327,7 +327,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_NODE_KEY,
-                            errorMessage = "node public key 'p' must be exactly $PUBLIC_KEY_SIZE_BYTES bytes"
+                            errorMessage = "节点公钥 p 必须为 $PUBLIC_KEY_SIZE_BYTES 字节"
                         )
                     }
                     if (v.all { it == 0.toByte() }) {
@@ -335,7 +335,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_NODE_KEY,
-                            errorMessage = "node public key cannot be all zero bytes"
+                            errorMessage = "节点公钥不能全部为零"
                         )
                     }
                     pubKeyBytes = v
@@ -346,7 +346,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_DISCO_KEY,
-                            errorMessage = "disco public key 'k' must be exactly $PUBLIC_KEY_SIZE_BYTES bytes"
+                            errorMessage = "disco 公钥 k 必须为 $PUBLIC_KEY_SIZE_BYTES 字节"
                         )
                     }
                     if (v.all { it == 0.toByte() }) {
@@ -354,7 +354,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_DISCO_KEY,
-                            errorMessage = "disco public key cannot be all zero bytes"
+                            errorMessage = "disco 公钥不能全部为零"
                         )
                     }
                     discoKeyBytes = v
@@ -365,7 +365,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_PRESHARED_KEY,
-                            errorMessage = "preshared key 'q' must be exactly $PUBLIC_KEY_SIZE_BYTES bytes"
+                            errorMessage = "预共享密钥 q 必须为 $PUBLIC_KEY_SIZE_BYTES 字节"
                         )
                     }
                     if (v.all { it == 0.toByte() }) {
@@ -373,7 +373,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_PRESHARED_KEY,
-                            errorMessage = "preshared key cannot be all zero bytes"
+                            errorMessage = "预共享密钥不能全部为零"
                         )
                     }
                 }
@@ -385,7 +385,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_REGION_ID,
-                            errorMessage = "region ID 'i' must be a positive integer"
+                            errorMessage = "中继区域 ID i 必须为正整数"
                         )
                     }
                     if (num !in 1..65535) {
@@ -393,7 +393,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_REGION_ID,
-                            errorMessage = "region ID 'i' must be in range 1..65535"
+                            errorMessage = "中继区域 ID i 必须在 1 到 65535 之间"
                         )
                     }
                     regionIdNum = num
@@ -413,7 +413,7 @@ object TokenParser {
                                     rawToken = input,
                                     classification = TokenClassification.INVALID,
                                     errorCode = TokenErrorCode.ERR_INVALID_REGION_ID,
-                                    errorMessage = "numeric legacy region 'r' out of range"
+                                    errorMessage = "旧格式中继区域 r 的数值超出范围"
                                 )
                             }
                             regionIdNum = num
@@ -425,7 +425,7 @@ object TokenParser {
                                     rawToken = input,
                                     classification = TokenClassification.INVALID,
                                     errorCode = TokenErrorCode.ERR_INVALID_STRUCTURED_REGION,
-                                    errorMessage = "embedded region array 'r' cannot be empty"
+                                    errorMessage = "内嵌中继区域列表 r 不能为空"
                                 )
                             }
                             try {
@@ -437,7 +437,7 @@ object TokenParser {
                                     rawToken = input,
                                     classification = TokenClassification.INVALID,
                                     errorCode = TokenErrorCode.ERR_INVALID_STRUCTURED_REGION,
-                                    errorMessage = e.message ?: "Invalid structured region"
+                                    errorMessage = e.message ?: "中继区域配置格式无效"
                                 )
                             }
                         }
@@ -446,7 +446,7 @@ object TokenParser {
                                 rawToken = input,
                                 classification = TokenClassification.INVALID,
                                 errorCode = TokenErrorCode.ERR_INVALID_REGION_TYPE,
-                                errorMessage = "region 'r' must be an integer (legacy) or array of DERP regions"
+                                errorMessage = "中继区域 r 必须为整数（旧格式）或 DERP 区域列表"
                             )
                         }
                     }
@@ -459,7 +459,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_EXPIRATION,
-                            errorMessage = "expiration timestamp must be an integer"
+                            errorMessage = "到期时间戳必须为整数"
                         )
                     }
                     if (num !in 1..MAX_UNIX_TIMESTAMP_SEC) {
@@ -467,7 +467,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_EXPIRATION,
-                            errorMessage = "expiration timestamp out of range"
+                            errorMessage = "到期时间戳超出范围"
                         )
                     }
                     expSec = num
@@ -480,7 +480,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_ISSUED_AT,
-                            errorMessage = "issued-at timestamp must be an integer"
+                            errorMessage = "签发时间戳必须为整数"
                         )
                     }
                     if (num !in 1..MAX_UNIX_TIMESTAMP_SEC) {
@@ -488,7 +488,7 @@ object TokenParser {
                             rawToken = input,
                             classification = TokenClassification.INVALID,
                             errorCode = TokenErrorCode.ERR_INVALID_ISSUED_AT,
-                            errorMessage = "issued-at timestamp out of range"
+                            errorMessage = "签发时间戳超出范围"
                         )
                     }
                     iatSec = num
@@ -501,7 +501,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_MISSING_NODE_KEY,
-                errorMessage = "missing required node public key 'p'"
+                errorMessage = "缺少节点公钥 p"
             )
         }
 
@@ -510,7 +510,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_EXP_BEFORE_IAT,
-                errorMessage = "expiration timestamp cannot be earlier than issued-at timestamp"
+                errorMessage = "到期时间不能早于签发时间"
             )
         }
 
@@ -520,7 +520,7 @@ object TokenParser {
                 rawToken = input,
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_SYNTHETIC_DISCO_KEY,
-                errorMessage = "synthetic disco key equal to node public key is forbidden"
+                errorMessage = "disco 密钥不能与节点公钥相同"
             )
         }
 
@@ -551,7 +551,7 @@ object TokenParser {
         if (candidate.isExpired) {
             return candidate.copy(
                 classification = TokenClassification.EXPIRED,
-                errorMessage = "connection token has expired"
+                errorMessage = "连接令牌已过期"
             )
         }
 
@@ -561,12 +561,12 @@ object TokenParser {
                 return candidate.copy(
                     classification = TokenClassification.INVALID,
                     errorCode = TokenErrorCode.ERR_INVALID_REGION_TYPE,
-                    errorMessage = "official tokens with disco key must use 'i' or structured 'r', not numeric 'r'"
+                    errorMessage = "包含 disco 密钥的令牌必须使用 i 或结构化 r，不能使用数字 r"
                 )
             }
             return candidate.copy(
                 classification = TokenClassification.LEGACY_REISSUE_REQUIRED,
-                errorMessage = "legacy numeric-r token schema lacks separate disco key; reissue required"
+                errorMessage = "旧格式数字 r 令牌缺少独立的 disco 密钥，请重新签发"
             )
         }
 
@@ -575,7 +575,7 @@ object TokenParser {
             return candidate.copy(
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_MISSING_DISCO_KEY,
-                errorMessage = "official token missing required disco key 'k'"
+                errorMessage = "连接令牌缺少必要的 disco 密钥 k"
             )
         }
 
@@ -584,7 +584,7 @@ object TokenParser {
             return candidate.copy(
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_MISSING_REGION,
-                errorMessage = "missing region specification (neither 'i' nor valid 'r' present)"
+                errorMessage = "缺少中继区域配置，需要提供 i 或有效的 r"
             )
         }
 
@@ -601,7 +601,7 @@ object TokenParser {
             return candidate.copy(
                 classification = TokenClassification.INVALID,
                 errorCode = TokenErrorCode.ERR_CBOR_MALFORMED,
-                errorMessage = "embedded DERP field has an invalid upstream wire type"
+                errorMessage = "内嵌 DERP 字段的协议类型无效"
             )
         }
 
@@ -616,13 +616,13 @@ object TokenParser {
         for (ri in regionsList.indices) {
             val item = regionsList[ri]
             if (item !is Map<*, *>) {
-                throw IllegalArgumentException("embedded region entry must be a map")
+                throw IllegalArgumentException("内嵌中继区域必须为映射")
             }
             for (key in item.keys) {
                 val name = key as? String
-                    ?: throw IllegalArgumentException("embedded region has unknown field")
+                    ?: throw IllegalArgumentException("内嵌中继区域包含未知字段")
                 if (name !in allowedEmbeddedRegionFields) {
-                    throw IllegalArgumentException("embedded region has unknown field \"$name\"")
+                    throw IllegalArgumentException("内嵌中继区域包含未知字段 $name")
                 }
             }
             val idVal = item["i"]
@@ -634,10 +634,10 @@ object TokenParser {
             } else when (idVal) {
                 is Long -> idVal
                 is Int -> idVal.toLong()
-                else -> throw IllegalArgumentException("invalid region ID in embedded region")
+                else -> throw IllegalArgumentException("内嵌中继区域 ID 无效")
             }
             if (rIdLong !in 1L..65535L) {
-                throw IllegalArgumentException("embedded region has invalid region ID: $rIdLong")
+                throw IllegalArgumentException("内嵌中继区域 ID 无效：$rIdLong")
             }
             val rId = rIdLong.toInt()
             if (ri == 0) {
@@ -646,25 +646,25 @@ object TokenParser {
             val nodesVal = item["N"]
             if (nodesVal is List<*>) {
                 if (nodesVal.isEmpty()) {
-                    throw IllegalArgumentException("embedded region has empty nodes array")
+                    throw IllegalArgumentException("内嵌中继区域的节点列表为空")
                 }
                 for (nItem in nodesVal) {
                     if (nItem !is Map<*, *>) {
-                        throw IllegalArgumentException("embedded DERP node must be a map")
+                        throw IllegalArgumentException("内嵌 DERP 节点必须为映射")
                     }
                     if (nItem.containsKey("x")) {
-                        throw IllegalArgumentException("embedded DERP node InsecureForTests is forbidden")
+                        throw IllegalArgumentException("内嵌 DERP 节点不能开启 InsecureForTests")
                     }
                     for (key in nItem.keys) {
                         val name = key as? String
-                            ?: throw IllegalArgumentException("embedded DERP node has unknown field")
+                            ?: throw IllegalArgumentException("内嵌 DERP 节点包含未知字段")
                         if (name !in allowedEmbeddedNodeFields) {
-                            throw IllegalArgumentException("embedded DERP node has unknown field \"$name\"")
+                            throw IllegalArgumentException("内嵌 DERP 节点包含未知字段 $name")
                         }
                     }
                     val host = nItem["h"] as? String
                     if (host.isNullOrEmpty()) {
-                        throw IllegalArgumentException("embedded DERP node missing required HostName 'h'")
+                        throw IllegalArgumentException("内嵌 DERP 节点缺少主机名 h")
                     }
                     rejectUnsafeDerpEndpoint("hostname", host)
                     val ipv4 = nItem["4"] as? String
@@ -708,21 +708,21 @@ object TokenParser {
         if (value.isEmpty()) return
         if (value == "none") {
             if (label == "IPv4" || label == "IPv6") return
-            throw IllegalArgumentException("embedded DERP $label cannot be $value")
+            throw IllegalArgumentException("内嵌 DERP 的 $label 不能为 $value")
         }
         val lower = value.lowercase().trimEnd('.')
         if (lower == "localhost" || lower.endsWith(".localhost") || lower == "ip6-localhost" ||
             lower == "metadata.google.internal" || lower == "metadata.internal"
         ) {
-            throw IllegalArgumentException("embedded DERP $label is a loopback name")
+            throw IllegalArgumentException("内嵌 DERP 的 $label 是回环主机名")
         }
         val ip = literalIp(value)
         if (ip == null) {
             if (value.contains(':')) {
-                throw IllegalArgumentException("embedded DERP $label contains ':' without being a valid IP")
+                throw IllegalArgumentException("内嵌 DERP 的 $label 含冒号，但不是有效 IP 地址")
             }
             if (hostnameHasEmbeddedIp(value)) {
-                throw IllegalArgumentException("embedded DERP $label embeds an IP address")
+                throw IllegalArgumentException("内嵌 DERP 的 $label 嵌入了 IP 地址")
             }
             return
         }
@@ -731,30 +731,30 @@ object TokenParser {
 
     private fun rejectUnsafeDerpIp(label: String, ip: InetAddress) {
         if (ip.isLoopbackAddress) {
-            throw IllegalArgumentException("embedded DERP $label is a loopback address")
+            throw IllegalArgumentException("内嵌 DERP 的 $label 是回环地址")
         }
         if (ip.isAnyLocalAddress) {
-            throw IllegalArgumentException("embedded DERP $label is unspecified")
+            throw IllegalArgumentException("内嵌 DERP 的 $label 是未指定地址")
         }
         if (ip.isLinkLocalAddress) {
-            throw IllegalArgumentException("embedded DERP $label is a link-local address")
+            throw IllegalArgumentException("内嵌 DERP 的 $label 是链路本地地址")
         }
         if (ip.isMulticastAddress) {
-            throw IllegalArgumentException("embedded DERP $label is a multicast address")
+            throw IllegalArgumentException("内嵌 DERP 的 $label 是组播地址")
         }
         if (ip is Inet6Address) {
             val raw = ip.address
             if (raw.size == 16) {
                 // Deprecated IPv4-compatible IPv6 ::/96
                 if ((0 until 12).all { raw[it] == 0.toByte() }) {
-                    throw IllegalArgumentException("embedded DERP $label uses deprecated IPv4-compatible IPv6")
+                    throw IllegalArgumentException("内嵌 DERP 的 $label 使用了已弃用的 IPv4 兼容 IPv6 地址")
                 }
                 // RFC 8215 local-use NAT64 64:ff9b:1::/48
                 if (raw[0] == 0x00.toByte() && raw[1] == 0x64.toByte() &&
                     raw[2] == 0xff.toByte() && raw[3] == 0x9b.toByte() &&
                     raw[4] == 0x00.toByte() && raw[5] == 0x01.toByte()
                 ) {
-                    throw IllegalArgumentException("embedded DERP $label uses local-use NAT64")
+                    throw IllegalArgumentException("内嵌 DERP 的 $label 使用了本地 NAT64 地址")
                 }
                 // Well-known NAT64 64:ff9b::/96: validate the embedded IPv4 address
                 if (raw[0] == 0x00.toByte() && raw[1] == 0x64.toByte() &&
@@ -831,12 +831,12 @@ class StrictCborReader(private val data: ByteArray) {
     private fun remaining(): Int = data.size - off
 
     private fun readByte(): Int {
-        if (off >= data.size) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unexpected EOF")
+        if (off >= data.size) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "数据意外结束")
         return data[off++].toInt() and 0xff
     }
 
     private fun readBytes(n: Int): ByteArray {
-        if (n < 0 || remaining() < n) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unexpected EOF")
+        if (n < 0 || remaining() < n) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "数据意外结束")
         val res = data.copyOfRange(off, off + n)
         off += n
         return res
@@ -857,11 +857,11 @@ class StrictCborReader(private val data: ByteArray) {
             info == 27 -> {
                 val b = readBytes(8)
                 val v = ByteBuffer.wrap(b).order(ByteOrder.BIG_ENDIAN).long
-                if (v < 0) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "length overflow")
+                if (v < 0) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "长度超出范围")
                 v
             }
-            info == 31 -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "indefinite-length CBOR is forbidden")
-            else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "reserved length info: $info")
+            info == 31 -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "不允许不定长 CBOR")
+            else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "使用了保留长度标识 $info")
         }
     }
 
@@ -871,15 +871,15 @@ class StrictCborReader(private val data: ByteArray) {
         val info = first and 0x1f
 
         if (major != 5) {
-            throw StrictCborException(TokenErrorCode.ERR_NOT_MAP, "expected top-level CBOR map (major 5), got $major")
+            throw StrictCborException(TokenErrorCode.ERR_NOT_MAP, "顶层 CBOR 必须为映射（类型 5），实际为 $major")
         }
         if (info == 31) {
-            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "indefinite-length map forbidden")
+            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "不允许不定长映射")
         }
 
         val numPairs = readLength(info)
         if (numPairs > 32) {
-            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "too many map entries")
+            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "映射条目过多")
         }
 
         val result = mutableMapOf<String, Any?>()
@@ -890,14 +890,14 @@ class StrictCborReader(private val data: ByteArray) {
             val kMajor = kHdr shr 5
             val kInfo = kHdr and 0x1f
             if (kMajor != 3) {
-                throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "map key must be text string")
+                throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "映射键必须为文本字符串")
             }
             val kLen = readLength(kInfo)
-            if (kLen > 128) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "map key length exceeds limit")
+            if (kLen > 128) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "映射键长度超出限制")
             val kStr = String(readBytes(kLen.toInt()), Charsets.UTF_8)
 
             if (seenExactKeys.contains(kStr)) {
-                throw StrictCborException(TokenErrorCode.ERR_DUPLICATE_KEY, "duplicate map key: \"$kStr\"")
+                throw StrictCborException(TokenErrorCode.ERR_DUPLICATE_KEY, "映射键重复：$kStr")
             }
             seenExactKeys.add(kStr)
 
@@ -905,7 +905,7 @@ class StrictCborReader(private val data: ByteArray) {
             // reported before its value is decoded. (A key with invalid UTF-8
             // decodes with U+FFFD and is unknown, as it is in Go.)
             if (!TokenParser.ALLOWED_CANONICAL_FIELDS.contains(kStr)) {
-                throw StrictCborException(TokenErrorCode.ERR_UNKNOWN_FIELD, "unknown or alias token field \"$kStr\"")
+                throw StrictCborException(TokenErrorCode.ERR_UNKNOWN_FIELD, "连接令牌字段未知或使用了别名：$kStr")
             }
 
             val v = readStrictValue(0)
@@ -913,7 +913,7 @@ class StrictCborReader(private val data: ByteArray) {
         }
 
         if (remaining() > 0) {
-            throw StrictCborException(TokenErrorCode.ERR_TRAILING_DATA, "trailing ${remaining()} bytes after CBOR map")
+            throw StrictCborException(TokenErrorCode.ERR_TRAILING_DATA, "CBOR 映射后多出 ${remaining()} 字节")
         }
 
         return result
@@ -931,17 +931,17 @@ class StrictCborReader(private val data: ByteArray) {
                 .decode(ByteBuffer.wrap(bytes))
                 .toString()
         } catch (e: CharacterCodingException) {
-            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "$what is not valid UTF-8")
+            throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "$what 不是有效 UTF-8")
         }
 
     private fun readStrictValue(depth: Int): Any? {
-        if (depth > 16) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "recursion depth exceeded")
+        if (depth > 16) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "嵌套层数超出限制")
 
         val hdr = readByte()
         val major = hdr shr 5
         val info = hdr and 0x1f
 
-        if (info == 31) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "indefinite-length items forbidden")
+        if (info == 31) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "不允许不定长条目")
 
         return when (major) {
             0 -> {
@@ -960,17 +960,17 @@ class StrictCborReader(private val data: ByteArray) {
             }
             2 -> {
                 val len = readLength(info)
-                if (len > 65536) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "byte string too long")
+                if (len > 65536) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "字节字符串过长")
                 readBytes(len.toInt())
             }
             3 -> {
                 val len = readLength(info)
-                if (len > 65536) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "text string too long")
+                if (len > 65536) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "文本字符串过长")
                 decodeUtf8Strict(readBytes(len.toInt()), "CBOR text string")
             }
             4 -> {
                 val numItems = readLength(info)
-                if (numItems > 256) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "array too large")
+                if (numItems > 256) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "列表过大")
                 val list = ArrayList<Any?>(numItems.toInt())
                 for (i in 0 until numItems) {
                     list.add(readStrictValue(depth + 1))
@@ -979,20 +979,20 @@ class StrictCborReader(private val data: ByteArray) {
             }
             5 -> {
                 val numPairs = readLength(info)
-                if (numPairs > 256) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested map too large")
+                if (numPairs > 256) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "嵌套映射过大")
                 val map = mutableMapOf<String, Any?>()
                 val seen = mutableSetOf<String>()
                 for (i in 0 until numPairs) {
                     val kHdr = readByte()
                     val kMajor = kHdr shr 5
                     val kInfo = kHdr and 0x1f
-                    if (kMajor != 3) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested key must be text string")
+                    if (kMajor != 3) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "嵌套映射键必须为文本字符串")
                     val kLen = readLength(kInfo)
-                    if (kLen > remaining().toLong()) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "nested key exceeds remaining CBOR bytes")
+                    if (kLen > remaining().toLong()) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "嵌套映射键长度超过 CBOR 剩余字节数")
                     val kStr = decodeUtf8Strict(readBytes(kLen.toInt()), "nested map key")
                     // Go reports nested duplicates as malformed CBOR (only
                     // top-level duplicates have their own code); match it.
-                    if (seen.contains(kStr)) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "duplicate nested key: \"$kStr\"")
+                    if (seen.contains(kStr)) throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "嵌套映射键重复：$kStr")
                     seen.add(kStr)
                     map[kStr] = readStrictValue(depth + 1)
                 }
@@ -1003,11 +1003,11 @@ class StrictCborReader(private val data: ByteArray) {
                     20 -> false
                     21 -> true
                     22 -> null
-                    25, 26, 27 -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "floating-point numbers forbidden")
-                    else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unsupported simple value: $info")
+                    25, 26, 27 -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "不允许浮点数")
+                    else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "不支持的简单值：$info")
                 }
             }
-            else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "unsupported major type: $major")
+            else -> throw StrictCborException(TokenErrorCode.ERR_CBOR_MALFORMED, "不支持的主类型：$major")
         }
     }
 }

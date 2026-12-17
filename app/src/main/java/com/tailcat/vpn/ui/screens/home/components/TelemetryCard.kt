@@ -83,14 +83,14 @@ fun TelemetryCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.Public,
-                    contentDescription = "Public IP",
+                    contentDescription = "公网 IP",
                     tint = AccentCyan,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "${egress.label}: ${egress.value}",
+                        text = "${egress.label}：${egress.value}",
                         color = TextPrimary,
                         style = TailcatText.Metric,
                         maxLines = 1,
@@ -131,7 +131,7 @@ fun TelemetryCard(
                 IconButton(onClick = onRefreshIp) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Refresh IP",
+                        contentDescription = "刷新 IP",
                         tint = TextSecondary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -180,7 +180,7 @@ fun TelemetryCard(
                 if (tunnelActive && metrics.tcpOnly) {
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "TCP-only",
+                        text = "仅 TCP",
                         color = TextSecondary,
                         style = TailcatText.Eyebrow,
                         maxLines = 1,
@@ -190,7 +190,7 @@ fun TelemetryCard(
                 if (tunnelActive && !metrics.ipv6Egress) {
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "IPv4 egress",
+                        text = "IPv4 出口",
                         color = TextSecondary,
                         style = TailcatText.Eyebrow,
                         maxLines = 1,
@@ -217,7 +217,7 @@ fun TelemetryCard(
         ) {
             StatTile(
                 icon = Icons.Default.ArrowDownward,
-                iconDescription = "Download",
+                iconDescription = "下载",
                 tint = EmeraldConnected,
                 primary = TrafficFormat.formatBytes(metrics.tunRxBytes),
                 secondary = TrafficFormat.formatRate(metrics.rxRateKbps),
@@ -225,7 +225,7 @@ fun TelemetryCard(
             )
             StatTile(
                 icon = Icons.Default.ArrowUpward,
-                iconDescription = "Upload",
+                iconDescription = "上传",
                 tint = VioletDerp,
                 primary = TrafficFormat.formatBytes(metrics.tunTxBytes),
                 secondary = TrafficFormat.formatRate(metrics.txRateKbps),
@@ -251,14 +251,14 @@ fun TelemetryCard(
                 Text(
                     // UDP/53 queries plus TCP/53 connections forwarded to
                     // the gateway; encrypted DNS (Private DNS) is not counted.
-                    text = "Unencrypted DNS queries: ${metrics.dnsQueries}",
+                    text = "未加密 DNS 查询：${metrics.dnsQueries}",
                     color = TextSecondary,
                     style = TailcatText.Eyebrow
                 )
             }
             if (metrics.dropCounters.policyRejections > 0) {
                 Text(
-                    text = "Policy rejections: ${metrics.dropCounters.policyRejections}",
+                    text = "策略拦截：${metrics.dropCounters.policyRejections}",
                     color = TextSecondary,
                     style = TailcatText.Eyebrow
                 )

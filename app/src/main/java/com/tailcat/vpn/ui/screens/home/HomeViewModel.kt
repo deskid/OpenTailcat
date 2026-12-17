@@ -54,7 +54,7 @@ class HomeViewModel : ViewModel() {
         if (tunnelState.value != TunnelState.DISCONNECTED) return
         if (!networkMonitor.isOnline) {
             viewModelScope.launch {
-                _uiEvent.emit("Cannot refresh the IP address while the device is offline.")
+                _uiEvent.emit("设备离线，无法刷新 IP 地址。")
             }
             return
         }
@@ -114,7 +114,7 @@ class HomeViewModel : ViewModel() {
         if (tunnelState.value == TunnelState.DISCONNECTED) return
         tunnelController.stopTunnel()
         viewModelScope.launch {
-            _uiEvent.emit("Gateway changed. Connect to start the new tunnel.")
+            _uiEvent.emit("已切换网关，请重新连接。")
         }
     }
 
@@ -129,7 +129,7 @@ class HomeViewModel : ViewModel() {
             if (saved.id != previous) {
                 stopSessionForProfileChange()
             } else if (tunnelState.value != TunnelState.DISCONNECTED) {
-                showMessage("Gateway updated. Disconnect and reconnect to use the new token.")
+                showMessage("网关已更新，断开并重新连接后使用新令牌。")
             }
         }
     }
@@ -139,7 +139,7 @@ class HomeViewModel : ViewModel() {
         dnsPolicy: DnsPolicy
     ): Result<GatewayProfile> {
         val profile = activeProfile.value
-            ?: return Result.failure(IllegalArgumentException("No gateway profile is selected."))
+            ?: return Result.failure(IllegalArgumentException("尚未选择网关。"))
         return profileRepository.updateProfileDns(profile.id, customDns, dnsPolicy)
     }
 
@@ -151,6 +151,6 @@ class HomeViewModel : ViewModel() {
             tunnelController.clearLastError()
         }
         profileRepository.deleteProfile(id)
-        showMessage("Gateway profile deleted.")
+        showMessage("网关配置已删除。")
     }
 }

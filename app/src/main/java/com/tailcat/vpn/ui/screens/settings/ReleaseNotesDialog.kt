@@ -36,7 +36,7 @@ internal fun ReleaseNotesDialog(
     onDismiss: () -> Unit
 ) {
     val readable = remember(notes) {
-        ReleaseNotes.readable(notes).ifBlank { "This release has no description." }
+        ReleaseNotes.readable(notes).ifBlank { "此版本暂无更新说明。" }
     }
 
     Dialog(
@@ -53,7 +53,7 @@ internal fun ReleaseNotesDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Release notes",
+                            "更新说明",
                             style = MaterialTheme.typography.titleMedium.copy(color = TextPrimary)
                         )
                         Text(
@@ -62,7 +62,7 @@ internal fun ReleaseNotesDialog(
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, "Close", tint = TextPrimary)
+                        Icon(Icons.Default.Close, "关闭", tint = TextPrimary)
                     }
                 }
                 SelectionContainer(modifier = Modifier.fillMaxSize()) {

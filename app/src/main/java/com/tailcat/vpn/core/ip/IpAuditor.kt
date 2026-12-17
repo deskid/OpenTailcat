@@ -26,7 +26,7 @@ class IpAuditor {
 
         val result = fetchCloudflareTrace()
         _egressInfo.value = result ?: EgressInfo(
-            ip = "Unavailable",
+            ip = "无法获取",
             isChecking = false
         )
     }

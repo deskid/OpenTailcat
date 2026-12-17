@@ -57,7 +57,7 @@ class ApkDownloader(private val cacheDir: File) {
                         val n = input.read(buffer)
                         if (n <= 0) break
                         readTotal += n
-                        check(readTotal <= total) { "Download is larger than the release asset" }
+                        check(readTotal <= total) { "下载内容超过更新包标注的大小" }
                         output.write(buffer, 0, n)
                         digest.update(buffer, 0, n)
                         _progress.value = DownloadProgress(
@@ -69,9 +69,9 @@ class ApkDownloader(private val cacheDir: File) {
                     }
                 }
             }
-            check(readTotal == total) { "Download ended early" }
+            check(readTotal == total) { "下载提前结束，文件不完整" }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
-            check(actual == expectedSha256) { "APK SHA-256 mismatch. Installation refused." }
+            check(actual == expectedSha256) { "APK 的 SHA-256 校验不一致，已拒绝安装。" }
             _progress.value = DownloadProgress(
                 active = false,
                 fraction = 1f,
@@ -83,7 +83,7 @@ class ApkDownloader(private val cacheDir: File) {
         }.onFailure { e ->
             target?.delete()
             if (e is CancellationException) throw e
-            _progress.value = DownloadProgress(active = false, error = e.message ?: "Download failed")
+            _progress.value = DownloadProgress(active = false, error = e.message ?: "下载失败")
         }.also {
             connection?.disconnect()
         }
@@ -93,7 +93,7 @@ class ApkDownloader(private val cacheDir: File) {
     private fun openFollowingAllowedRedirects(startUrl: String): HttpURLConnection {
         var url = startUrl
         repeat(MAX_REDIRECTS + 1) {
-            check(UpdatePolicy.isAllowedDownloadUrl(url)) { "Download redirected off GitHub" }
+            check(UpdatePolicy.isAllowedDownloadUrl(url)) { "下载重定向到了 GitHub 以外的网站" }
             val connection = AppHttp.open(url)
             connection.connectTimeout = 15_000
             connection.readTimeout = 30_000
@@ -108,17 +108,17 @@ class ApkDownloader(private val cacheDir: File) {
             if (code in 300..399) {
                 val location = connection.getHeaderField("Location")
                 connection.disconnect()
-                checkNotNull(location) { "Download redirect without a location" }
+                checkNotNull(location) { "下载重定向缺少目标地址" }
                 url = URL(URL(url), location).toString()
                 return@repeat
             }
             if (code !in 200..299) {
                 connection.disconnect()
-                error("Download failed: HTTP $code")
+                error("下载失败：HTTP $code")
             }
             return connection
         }
-        error("Too many download redirects")
+        error("下载重定向次数过多")
     }
 
     fun reset() {

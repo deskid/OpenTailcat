@@ -64,12 +64,11 @@ class TunnelController(
         _alwaysOnStatus.value = status
     }
 
-    // Split-tunnel exclusions the running session applied; null while stopped.
-    private val _appliedExclusions = MutableStateFlow<Set<String>?>(null)
-    val appliedExclusions: StateFlow<Set<String>?> = _appliedExclusions.asStateFlow()
+    private val _appliedIncludedApps = MutableStateFlow<Set<String>?>(null)
+    val appliedIncludedApps: StateFlow<Set<String>?> = _appliedIncludedApps.asStateFlow()
 
-    fun setAppliedExclusions(packages: Set<String>?) {
-        _appliedExclusions.value = packages
+    fun setAppliedIncludedApps(packages: Set<String>?) {
+        _appliedIncludedApps.value = packages
     }
 
     // Countries the running session blocks; null while stopped.
@@ -202,19 +201,22 @@ class TunnelController(
     fun validateStartRequest(requireOnline: Boolean = true): String? {
         startBlocker?.invoke()?.let { return it }
         val profile = profileRepository.activeProfile.value
-            ?: return "Add a gateway token before connecting."
+            ?: return "请先添加网关连接令牌，再开始连接。"
+        if (preferences.splitTunnelIncludedApps.isEmpty()) {
+            return SplitTunnelAllowlist.SELECTION_REQUIRED
+        }
         if (requireOnline && !networkMonitor.isOnline) {
-            return "No validated internet connection is available."
+            return "当前没有经过验证的互联网连接。"
         }
 
         return when (val validation = TokenParser.validate(profile.token)) {
             is TokenValidationState.Valid -> {
                 if (tunnelEngine.availability.isAvailable) null else tunnelEngine.availability.message
             }
-            is TokenValidationState.Expired -> "The selected gateway token has expired."
-            is TokenValidationState.LegacyReissueRequired -> "This token uses a legacy schema without a separate disco key. The gateway must reissue it."
+            is TokenValidationState.Expired -> "所选网关的连接令牌已过期。"
+            is TokenValidationState.LegacyReissueRequired -> "此令牌使用旧格式，缺少独立的 disco 密钥，请让网关重新签发。"
             is TokenValidationState.Invalid -> validation.reason
-            TokenValidationState.Empty -> "The selected gateway token is empty."
+            TokenValidationState.Empty -> "所选网关的连接令牌为空。"
         }
     }
 
@@ -268,7 +270,7 @@ class TunnelController(
                 ContextCompat.startForegroundService(context, intent)
                 true
             }.getOrElse {
-                onVpnStartFailed(it.message ?: "Android could not start the VPN service.")
+                onVpnStartFailed(it.message ?: "Android 无法启动 VPN 服务。")
                 false
             }
         }
@@ -286,13 +288,13 @@ class TunnelController(
             action = TailcatVpnService.ACTION_STOP_VPN
         }
         runCatching { context.startService(intent) }
-            .onFailure { onVpnStartFailed(it.message ?: "Android could not stop the VPN service.") }
+            .onFailure { onVpnStartFailed(it.message ?: "Android 无法停止 VPN 服务。") }
     }
 
     fun onEngineConnected(initialMetrics: NetworkMetrics) {
         val now = unixNow()
         require(EngineHealth.shouldConnect(initialMetrics, now)) {
-            "The VPN engine is not running."
+            "VPN 引擎未运行。"
         }
         _lastError.value = null
         val generation = synchronized(stateLock) {
@@ -356,12 +358,12 @@ class TunnelController(
                     .onFailure {
                         consecutiveFailures++
                         if (consecutiveFailures >= MAX_TELEMETRY_FAILURES) {
-                            val base = "Lost contact with the VPN engine"
-                            val detail = it.message ?: "no detail"
+                            val base = "无法联系 VPN 引擎"
+                            val detail = it.message ?: "无详细信息"
                             onSessionFailed(
                                 generation,
                                 if (preferences.debugMode) {
-                                    "$base ($consecutiveFailures consecutive failure(s); last: $detail)"
+                                    "$base（连续失败 $consecutiveFailures 次，最近错误：$detail）"
                                 } else {
                                     base
                                 },
@@ -416,7 +418,7 @@ class TunnelController(
      */
     fun onStartRetrying(message: String, retryInMs: Long) {
         endSession(TunnelState.RECONNECTING)
-        _lastError.value = "${message.trimEnd('.')}. Retrying in ${retryInMs / 1000} s."
+        _lastError.value = "${message.trimEnd('.', '。')}。将在 ${retryInMs / 1000} 秒后重试。"
     }
 
     /**
@@ -448,7 +450,7 @@ class TunnelController(
         reason: EngineHealth.TeardownReason,
         metrics: NetworkMetrics
     ): String {
-        val base = "VPN data plane failed: ${EngineHealth.shortCause(reason)}"
+        val base = "VPN 数据转发失败：${EngineHealth.shortCause(reason)}"
         if (!preferences.debugMode) return base
         val drops = metrics.dropCounters
         val healthAge = (unixNow() - metrics.healthUnixSec).coerceAtLeast(0L)

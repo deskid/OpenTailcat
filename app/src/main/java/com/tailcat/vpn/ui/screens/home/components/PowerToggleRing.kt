@@ -70,8 +70,6 @@ import com.tailcat.vpn.ui.theme.rememberReducedMotion
  * recomposition or per-frame work at all. With animations turned off in the
  * system settings nothing moves.
  *
- * The semantics (role, "Connect VPN" / "Disconnect VPN", state description)
- * are relied on by the emulator scripts and TalkBack; keep them.
  */
 @Composable
 fun PowerToggleRing(
@@ -142,8 +140,14 @@ fun PowerToggleRing(
             .clip(CircleShape)
             .semantics {
                 role = Role.Button
-                contentDescription = if (state != TunnelState.DISCONNECTED) "Disconnect VPN" else "Connect VPN"
-                stateDescription = state.name.lowercase().replace('_', ' ')
+                contentDescription = if (state != TunnelState.DISCONNECTED) "断开 VPN" else "连接 VPN"
+                stateDescription = when (state) {
+                    TunnelState.DISCONNECTED -> "未连接"
+                    TunnelState.CONNECTING -> "正在连接"
+                    TunnelState.CONNECTED -> "已连接"
+                    TunnelState.RECONNECTING -> "正在重新连接"
+                    TunnelState.DEGRADED -> "连接异常"
+                }
             }
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
     ) {

@@ -63,7 +63,7 @@ class SettingsViewModel : ViewModel() {
                     }
                 }
                 .onFailure { e ->
-                    _updateState.value = UpdateState.Error(e.message ?: "The update check failed.")
+                    _updateState.value = UpdateState.Error(e.message ?: "检查更新失败。")
                 }
         }
     }
@@ -75,7 +75,7 @@ class SettingsViewModel : ViewModel() {
         val abi = ApkInstaller.preferredAbi()
         val asset = available.release.apkAssetForAbi(abi)
         if (asset == null) {
-            _updateState.value = UpdateState.Error("No update package is available for this device architecture ($abi).")
+            _updateState.value = UpdateState.Error("没有适用于此设备架构（$abi）的更新包。")
             return
         }
         downloadJob = viewModelScope.launch {
@@ -103,12 +103,12 @@ class SettingsViewModel : ViewModel() {
                         _updateState.value = UpdateState.Error(mismatch)
                     } else {
                         _updateState.value = UpdateState.Ready(available.release, file.absolutePath)
-                        _uiEvent.emit("Update downloaded.")
+                        _uiEvent.emit("更新已下载。")
                     }
                 }
                 .onFailure { e ->
                     collectJob.cancel()
-                    _updateState.value = UpdateState.Error(e.message ?: "The download failed.")
+                    _updateState.value = UpdateState.Error(e.message ?: "下载失败。")
                 }
         }
     }
@@ -118,7 +118,7 @@ class SettingsViewModel : ViewModel() {
         val ready = _updateState.value as? UpdateState.Ready ?: return
         val file = File(ready.apkPath)
         if (!file.exists()) {
-            _updateState.value = UpdateState.Error("The downloaded file is missing.")
+            _updateState.value = UpdateState.Error("下载的文件已不存在。")
             return
         }
         if (!ApkInstaller.canRequestInstall(context)) {
@@ -128,14 +128,14 @@ class SettingsViewModel : ViewModel() {
                 )
             }
             viewModelScope.launch {
-                _uiEvent.emit("Allow installs from this source, then select Install again.")
+                _uiEvent.emit("请允许此来源安装应用，然后再次点击“安装”。")
             }
             return
         }
         val intent = ApkInstaller.installIntent(context, file)
         runCatching { context.startActivity(intent) }
             .onFailure { e ->
-                _updateState.value = UpdateState.Error(e.message ?: "The installer could not be started.")
+                _updateState.value = UpdateState.Error(e.message ?: "无法启动安装程序。")
             }
     }
 

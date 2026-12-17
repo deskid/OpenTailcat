@@ -142,7 +142,7 @@ object SpeedTroubleshooter {
             if (msg.isNotBlank()) {
                 findings += TroubleshootFinding(FindingSeverity.ERROR, msg)
             } else {
-                findings += TroubleshootFinding(FindingSeverity.ERROR, "The benchmark could not complete")
+                findings += TroubleshootFinding(FindingSeverity.ERROR, "测速未能完成")
             }
             if (detail.isNotBlank()) {
                 findings += TroubleshootFinding(FindingSeverity.INFO, detail)
@@ -153,61 +153,61 @@ object SpeedTroubleshooter {
             when {
                 metrics == null -> findings += TroubleshootFinding(
                     FindingSeverity.WARNING,
-                    "No live tunnel telemetry. A slow or failed gateway benchmark cannot be attributed."
+                    "暂无实时隧道数据，无法判断网关测速缓慢或失败的原因。"
                 )
                 !metrics.isLiveRunning(nowUnixSec) -> findings += TroubleshootFinding(
                     FindingSeverity.ERROR,
-                    "Tunnel health is not live (state=${metrics.state.ifBlank { "unknown" }}). Gateway speed tests will fail."
+                    "隧道心跳无效（状态=${metrics.state.ifBlank { "未知" }}），网关测速将失败。"
                 )
                 else -> {
                     if (metrics.discoStale) {
                         findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "The gateway did not answer recent discovery pings. The shown RTT and path are not current."
+                            "网关未响应最近的发现探测，当前显示的延迟和连接路径已过期。"
                         )
                     }
                     when (metrics.transportType) {
                         TransportType.DERP_RELAY -> findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "Relaying through DERP (region ${metrics.derpRegionCode ?: metrics.derpRegionId ?: "?"}). Expect higher latency than a direct path."
+                            "正在通过 DERP 中继（区域 ${metrics.derpRegionCode ?: metrics.derpRegionId ?: "?"}），延迟通常高于直连。"
                         )
                         TransportType.UNKNOWN -> findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "Transport path is unknown. Direct and relayed paths cannot be distinguished."
+                            "连接路径未知，无法判断是直连还是中继。"
                         )
                         TransportType.DIRECT_P2P -> Unit
                     }
                     if (metrics.tcpOnly) {
                         findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "The gateway is TCP-only for this session. Non-DNS UDP is dropped; DNS uses TCP."
+                            "本次连接的网关仅支持 TCP。非 DNS 的 UDP 流量会被丢弃，DNS 使用 TCP。"
                         )
                     }
                     if (metrics.rttLatencyMs > 0 && metrics.rttLatencyMs >= 250) {
                         findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "Tunnel RTT is ${metrics.rttLatencyMs} ms. The path is slow or the relay is distant."
+                            "隧道延迟为 ${metrics.rttLatencyMs} ms，网络路径较慢或中继距离较远。"
                         )
                     }
                     val drops = metrics.dropCounters
                     if (drops.total > 0) {
                         findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "Data-plane drops: malformed=${drops.malformedIp}, mtu=${drops.mtuExceeded}, " +
-                                "queue=${drops.queueExhaustion}, policy=${drops.policyRejections}, " +
-                                "link=${drops.linkQueueDrops}, udpbuf=${drops.udpBufferDrops}"
+                            "隧道丢包：格式错误=${drops.malformedIp}，超出 MTU=${drops.mtuExceeded}，" +
+                                "队列已满=${drops.queueExhaustion}，策略拒绝=${drops.policyRejections}，" +
+                                "链路队列=${drops.linkQueueDrops}，UDP 缓冲=${drops.udpBufferDrops}"
                         )
                     }
                     if (metrics.egressAuditError != null) {
                         findings += TroubleshootFinding(
                             FindingSeverity.WARNING,
-                            "Exit-audit probe failed: ${sanitizeMessage(metrics.egressAuditError)}"
+                            "出口检测失败：${sanitizeMessage(metrics.egressAuditError)}"
                         )
                     }
                     if (!metrics.ipv6Egress && stage == SpeedTestStage.FAILED) {
                         findings += TroubleshootFinding(
                             FindingSeverity.INFO,
-                            "Gateway IPv6 egress is off. IPv6 destinations fall back to tunneled IPv4."
+                            "网关 IPv6 出口未启用，IPv6 目标会回退到隧道内的 IPv4。"
                         )
                     }
                 }
@@ -215,14 +215,14 @@ object SpeedTroubleshooter {
         } else if (tunnelState != TunnelState.DISCONNECTED) {
             findings += TroubleshootFinding(
                 FindingSeverity.WARNING,
-                "The tunnel was not connected. This run used device routes, which enter the VPN interface while it is active; it is not a gateway measurement"
+                "测速时隧道尚未连接，使用的是本机路由。若 VPN 接口仍存在，流量会进入该接口；结果不代表网关速度。"
             )
         }
 
         if (stage == SpeedTestStage.FAILED && viaGateway) {
             findings += TroubleshootFinding(
                 FindingSeverity.INFO,
-                "Re-test on the physical path (disconnect first) to compare the gateway and device networks."
+                "请先断开 VPN，再测一次本机网络，以便比较网关和本机网络速度。"
             )
         }
 

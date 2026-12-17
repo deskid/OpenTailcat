@@ -41,7 +41,7 @@ import com.tailcat.vpn.ui.theme.TextSecondary
 @Composable
 internal fun ActiveProfileDnsCard(app: TailcatApplication) {
     val store = app.preferencesStore
-    SettingsCard(icon = Icons.Default.Dns, title = "Active profile DNS") {
+    SettingsCard(icon = Icons.Default.Dns, title = "当前网关 DNS") {
         val activeProfile by app.profileRepository.activeProfile.collectAsStateWithLifecycle()
         var activeDnsText by remember(activeProfile?.id) {
             mutableStateOf(activeProfile?.customDns ?: store.defaultDns)
@@ -57,7 +57,7 @@ internal fun ActiveProfileDnsCard(app: TailcatApplication) {
 
         if (activeProfile == null) {
             Text(
-                "Add a gateway profile first.",
+                "请先添加网关。",
                 style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
             )
         } else {
@@ -72,7 +72,7 @@ internal fun ActiveProfileDnsCard(app: TailcatApplication) {
             OutlinedTextField(
                 value = activeDnsText,
                 onValueChange = { activeDnsText = it; activeDnsMessage = null; activeDnsIsError = false },
-                label = { Text("Resolver IP") },
+                label = { Text("DNS 服务器 IP") },
                 supportingText = {
                     if (activeDnsValidation is DnsValidationResult.Invalid) {
                         Text(activeDnsValidation.reason, color = RedDegraded, fontSize = 11.sp)
@@ -84,8 +84,8 @@ internal fun ActiveProfileDnsCard(app: TailcatApplication) {
             )
             Spacer(Modifier.height(8.dp))
             listOf(
-                DnsPolicy.PROFILE_RESOLVER to "Profile resolver",
-                DnsPolicy.FORCED_RESOLVER to "Forced resolver"
+                DnsPolicy.PROFILE_RESOLVER to "使用配置的 DNS",
+                DnsPolicy.FORCED_RESOLVER to "强制指定 DNS"
             ).forEach { (policy, label) ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -129,16 +129,16 @@ internal fun ActiveProfileDnsCard(app: TailcatApplication) {
                             val reconnect = app.tunnelController.tunnelState.value !=
                                 TunnelState.DISCONNECTED
                             if (reconnect) {
-                                "DNS settings saved. Reconnect to apply the new resolver."
+                                "DNS 设置已保存，重新连接后生效。"
                             } else {
-                                "DNS settings saved for ${activeProfile!!.name}."
+                                "已保存 ${activeProfile!!.name} 的 DNS 设置。"
                             }
                         },
-                        onFailure = { it.message ?: "Could not save DNS settings" }
+                        onFailure = { it.message ?: "无法保存 DNS 设置" }
                     )
                 }
             ) {
-                Text("Save profile DNS", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+                Text("保存 DNS 设置", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
             }
             activeDnsMessage?.let { msg ->
                 Spacer(Modifier.height(6.dp))

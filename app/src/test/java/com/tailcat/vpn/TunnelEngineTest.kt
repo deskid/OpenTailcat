@@ -72,7 +72,7 @@ class TunnelEngineTest {
             EngineCapabilities.fromJson(json)
             fail("Expected unknown capability fields to fail closed")
         } catch (e: IllegalStateException) {
-            assertTrue(e.message?.contains("unknown capability fields") == true)
+            assertTrue(e.message?.contains("未知能力字段") == true)
             assertTrue(e.message?.contains("experimentalLeak") == true)
         }
     }
@@ -191,7 +191,7 @@ class TunnelEngineTest {
             engine.prepare("tcTestToken")
             fail("Expected prepare to fail when engine is unavailable")
         } catch (e: IllegalStateException) {
-            assertTrue(e.message?.contains("VPN engine") == true)
+            assertTrue(e.message?.contains("VPN 引擎") == true)
         }
     }
 
@@ -204,7 +204,7 @@ class TunnelEngineTest {
             engine.attachTun(42)
             fail("Expected attachTun to fail when engine is unavailable")
         } catch (e: IllegalStateException) {
-            assertTrue(e.message?.contains("VPN engine") == true)
+            assertTrue(e.message?.contains("VPN 引擎") == true)
         }
     }
 
@@ -217,7 +217,7 @@ class TunnelEngineTest {
             engine.getStats()
             fail("Expected getStats to fail when engine is unavailable")
         } catch (e: IllegalStateException) {
-            assertTrue(e.message?.contains("VPN engine") == true)
+            assertTrue(e.message?.contains("VPN 引擎") == true)
         }
     }
 

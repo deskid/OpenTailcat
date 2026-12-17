@@ -62,11 +62,11 @@ class VpnNotificationManager(private val context: Context) {
         )
 
         val title = when (state) {
-            TunnelState.CONNECTING -> "Connecting to $profileName"
-            TunnelState.CONNECTED -> "Connected to $profileName"
-            TunnelState.RECONNECTING -> "Reconnecting"
-            TunnelState.DEGRADED -> "Tunnel degraded"
-            TunnelState.DISCONNECTED -> "Disconnected"
+            TunnelState.CONNECTING -> "正在连接 $profileName"
+            TunnelState.CONNECTED -> "已连接 $profileName"
+            TunnelState.RECONNECTING -> "正在重新连接"
+            TunnelState.DEGRADED -> "连接异常"
+            TunnelState.DISCONNECTED -> "已断开连接"
         }
 
         // Live rates from TUN pump accounting (txRateKbps/rxRateKbps). Do not use
@@ -75,7 +75,7 @@ class VpnNotificationManager(private val context: Context) {
         val content = if (state == TunnelState.CONNECTED) {
             TrafficFormat.connectedNotificationContent(metrics)
         } else {
-            detail ?: "Open to manage the connection"
+            detail ?: "打开应用管理连接"
         }
 
         val isActive = state != TunnelState.DISCONNECTED
@@ -94,7 +94,7 @@ class VpnNotificationManager(private val context: Context) {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(detail))
         }
         if (isActive) {
-            builder.addAction(R.drawable.ic_vpn_status, "Disconnect", stopPendingIntent)
+            builder.addAction(R.drawable.ic_vpn_status, "断开连接", stopPendingIntent)
         }
         return builder.build()
     }

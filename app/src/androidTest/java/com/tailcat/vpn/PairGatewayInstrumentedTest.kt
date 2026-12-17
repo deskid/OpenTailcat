@@ -12,6 +12,16 @@ import org.junit.runner.RunWith
 class PairGatewayInstrumentedTest {
 
     @Test
+    fun configureShellAllowlist() {
+        val application = InstrumentationRegistry.getInstrumentation()
+            .targetContext.applicationContext as TailcatApplication
+        application.preferencesStore.splitTunnelIncludedApps =
+            application.preferencesStore.splitTunnelIncludedApps + "com.android.shell"
+        Thread.sleep(1_000)
+        assertTrue("com.android.shell" in application.preferencesStore.splitTunnelIncludedApps)
+    }
+
+    @Test
     fun pairTokenFromInstrumentationArgument() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val arguments = InstrumentationRegistry.getArguments()
@@ -32,10 +42,8 @@ class PairGatewayInstrumentedTest {
         val result = application.profileRepository.addOrUpdateFromToken("Live test gateway", token)
         assertTrue(result.exceptionOrNull()?.message, result.isSuccess)
 
-		// EncryptedSharedPreferences uses apply(); keep the instrumentation process
-		// alive long enough for its queued disk write before the runner exits.
-		Thread.sleep(1_000)
-		assertTrue(!application.preferencesStore.savedProfilesJson.isNullOrBlank())
-		assertTrue(!application.preferencesStore.activeProfileId.isNullOrBlank())
+        Thread.sleep(1_000)
+        assertTrue(!application.preferencesStore.savedProfilesJson.isNullOrBlank())
+        assertTrue(!application.preferencesStore.activeProfileId.isNullOrBlank())
     }
 }

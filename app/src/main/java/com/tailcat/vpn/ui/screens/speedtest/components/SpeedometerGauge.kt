@@ -144,12 +144,12 @@ fun SpeedometerGauge(
         // Center content
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             val stageLabel = when (stage) {
-                SpeedTestStage.IDLE -> "READY"
-                SpeedTestStage.MEASURING_PING -> "MEASURING PING"
-                SpeedTestStage.TESTING_DOWNLOAD -> "DOWNLOAD"
-                SpeedTestStage.TESTING_UPLOAD -> "UPLOAD"
-                SpeedTestStage.COMPLETED -> "TEST COMPLETE"
-                SpeedTestStage.FAILED -> "FAILED"
+                SpeedTestStage.IDLE -> "准备就绪"
+                SpeedTestStage.MEASURING_PING -> "测量延迟"
+                SpeedTestStage.TESTING_DOWNLOAD -> "下载"
+                SpeedTestStage.TESTING_UPLOAD -> "上传"
+                SpeedTestStage.COMPLETED -> "测速完成"
+                SpeedTestStage.FAILED -> "测速失败"
             }
             val stageColor = when (stage) {
                 SpeedTestStage.MEASURING_PING, SpeedTestStage.TESTING_DOWNLOAD -> AccentCyan

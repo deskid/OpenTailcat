@@ -41,14 +41,14 @@ class SpeedTestReportTest {
         )
         val report = SpeedTestReport.build(result, nowUnixSec = 1_000L, appVersion = "1.3.7")
 
-        assertTrue(report.contains("OpenTailcat diagnostic report"))
+        assertTrue(report.contains("OpenTailcat 诊断报告"))
         assertTrue(report.contains("app=1.3.7"))
         assertTrue(report.contains("stage=COMPLETED"))
         assertTrue(report.contains("viaGateway=true"))
         assertTrue(report.contains("downloadMbps=123.4"))
         assertTrue(report.contains("transport=DIRECT_P2P"))
         assertTrue(report.contains("derp=nyc"))
-        assertTrue(report.contains("drops: malformed=1 mtu=2"))
+        assertTrue(report.contains("丢包: malformed=1 mtu=2"))
         assertTrue(report.contains("[WARNING] Disco path is stale"))
         assertFalse(report.contains("tco2"))
     }
@@ -68,7 +68,7 @@ class SpeedTestReportTest {
         assertTrue(report.contains("[ip-redacted]"))
         assertFalse(report.contains("198.51.100.10"))
         assertTrue(report.contains("failedStage=TESTING_DOWNLOAD"))
-        assertTrue(report.contains("tunnel: unavailable"))
+        assertTrue(report.contains("隧道: 不可用"))
     }
 
     @Test
@@ -78,7 +78,7 @@ class SpeedTestReportTest {
             nowUnixSec = 0L,
             appVersion = "0.0.1"
         )
-        assertTrue(report.contains("findings:"))
-        assertTrue(report.contains("(none)"))
+        assertTrue(report.contains("诊断:"))
+        assertTrue(report.contains("（无）"))
     }
 }

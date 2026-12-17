@@ -34,9 +34,9 @@ object GitHubReleaseClient {
                 val code = connection.responseCode
                 check(code in 200..299) {
                     when (code) {
-                        403, 429 -> "GitHub rate limit or blocked (HTTP $code)"
-                        404 -> "No published release found"
-                        else -> "GitHub returned HTTP $code"
+                        403, 429 -> "GitHub 请求受限或被阻止（HTTP $code）"
+                        404 -> "未找到已发布版本"
+                        else -> "GitHub 返回 HTTP $code"
                     }
                 }
                 val body = connection.inputStream.use { input ->
@@ -45,7 +45,7 @@ object GitHubReleaseClient {
                     while (true) {
                         val n = input.read(buf)
                         if (n <= 0) break
-                        check(out.size() + n <= MAX_BODY_BYTES) { "Release metadata response is too large" }
+                        check(out.size() + n <= MAX_BODY_BYTES) { "版本信息响应过大" }
                         out.write(buf, 0, n)
                     }
                     out.toString(Charsets.UTF_8.name())

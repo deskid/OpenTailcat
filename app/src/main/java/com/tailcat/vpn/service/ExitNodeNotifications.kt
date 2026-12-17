@@ -55,7 +55,7 @@ class ExitNodeNotifications(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             // Stopping sharing only reduces exposure, so it needs no unlock.
-            .addAction(R.drawable.ic_vpn_status, "Stop sharing", stop)
+            .addAction(R.drawable.ic_vpn_status, "停止共享", stop)
             .build()
     }
 

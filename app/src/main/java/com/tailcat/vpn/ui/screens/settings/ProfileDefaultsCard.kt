@@ -30,9 +30,9 @@ internal fun ProfileDefaultsCard(
     dnsText: String,
     onDnsTextChange: (String) -> Unit
 ) {
-    SettingsCard(icon = Icons.Default.Dns, title = "Defaults for new profiles") {
+    SettingsCard(icon = Icons.Default.Dns, title = "新网关的默认设置") {
         Text(
-            "1280 is the recommended MTU for mobile networks and nested tunnels.",
+            "移动网络和嵌套隧道建议使用 MTU 1280。",
             style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
         )
         Spacer(Modifier.height(10.dp))
@@ -46,10 +46,10 @@ internal fun ProfileDefaultsCard(
                     }
                 }
             },
-            label = { Text("TUN MTU (1280–1500)") },
+            label = { Text("TUN MTU（1280–1500）") },
             supportingText = {
                 if (mtuText.toIntOrNull() !in 1280..1500) {
-                    Text("Enter a value from 1280 to 1500")
+                    Text("请输入 1280 到 1500 之间的数值")
                 }
             },
             isError = mtuText.toIntOrNull() !in 1280..1500,
@@ -68,12 +68,12 @@ internal fun ProfileDefaultsCard(
                     store.defaultDns = input.trim()
                 }
             },
-            label = { Text("Default DNS resolver IP") },
+            label = { Text("默认 DNS 服务器 IP") },
             supportingText = {
                 if (dnsValidation is DnsValidationResult.Invalid) {
                     Text(dnsValidation.reason, color = RedDegraded, fontSize = 11.sp)
                 } else {
-                    Text("Default resolver for new profiles (for example, 1.1.1.1)", color = TextSecondary, fontSize = 11.sp)
+                    Text("新网关默认使用的 DNS，例如 1.1.1.1", color = TextSecondary, fontSize = 11.sp)
                 }
             },
             isError = dnsValidation is DnsValidationResult.Invalid,

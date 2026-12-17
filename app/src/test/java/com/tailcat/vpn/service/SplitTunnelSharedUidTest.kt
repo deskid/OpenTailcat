@@ -9,7 +9,7 @@ class SplitTunnelSharedUidTest {
 
     @Test
     fun packagesSharingAUidAreListedAsPeers() {
-        val peers = SplitTunnelExclusions.sharedUidPeers(
+        val peers = SplitTunnelAllowlist.sharedUidPeers(
             listOf(
                 Triple("com.a", "App A", 10_100),
                 Triple("com.b", "App B", 10_200),
@@ -24,7 +24,7 @@ class SplitTunnelSharedUidTest {
 
     @Test
     fun systemUidsAreBelowTheFirstApplicationUid() {
-        assertTrue(SplitTunnelExclusions.isSystemUid(1000))
-        assertFalse(SplitTunnelExclusions.isSystemUid(10_000))
+        assertTrue(SplitTunnelAllowlist.isSystemUid(1000))
+        assertFalse(SplitTunnelAllowlist.isSystemUid(10_000))
     }
 }

@@ -50,19 +50,19 @@ object ApkInstaller {
                 PackageManager.GET_SIGNATURES
             }
             val archive = pm.getPackageArchiveInfo(apkFile.absolutePath, flags)
-                ?: return "Downloaded file is not a valid APK"
+                ?: return "下载的文件不是有效的 APK"
             if (archive.packageName != context.packageName) {
-                return "Downloaded APK is a different app"
+                return "下载的 APK 属于其他应用"
             }
             val installed = pm.getPackageInfo(context.packageName, flags)
             if (PackageInfoCompat.getLongVersionCode(archive) <= PackageInfoCompat.getLongVersionCode(installed)) {
-                return "Downloaded APK is not a newer version"
+                return "下载的 APK 不是更新版本"
             }
             if (expectedVersionName != null) {
                 val archiveVer = LatestRelease.normalizeVersion(archive.versionName.orEmpty())
                 val expectedVer = LatestRelease.normalizeVersion(expectedVersionName)
                 if (archiveVer != expectedVer) {
-                    return "Downloaded APK version ($archiveVer) does not match release ($expectedVer)"
+                    return "下载的 APK 版本（$archiveVer）与发布版本（$expectedVer）不一致"
                 }
             }
             UpdatePolicy.signerRejection(
@@ -70,7 +70,7 @@ object ApkInstaller {
                 archiveCurrent = currentSignerDigests(archive),
                 archiveHistory = signerHistoryDigests(archive)
             )
-        }.getOrElse { e -> "Could not verify the APK signature (${e.message})" }
+        }.getOrElse { e -> "无法验证 APK 签名（${e.message}）" }
     }
 
     fun installIntent(context: Context, apkFile: File): Intent {

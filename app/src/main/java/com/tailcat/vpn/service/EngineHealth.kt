@@ -74,11 +74,11 @@ object EngineHealth {
 
     /** Short user-facing cause for a teardown reason (no raw telemetry). */
     fun shortCause(reason: TeardownReason): String = when (reason) {
-        TeardownReason.Healthy -> "tunnel healthy"
+        TeardownReason.Healthy -> "连接正常"
         is TeardownReason.PumpFailed ->
-            if (reason.detail.isNullOrBlank()) "engine packet pump failed"
-            else "engine packet pump failed: ${reason.detail}"
-        is TeardownReason.HealthStale -> "no fresh engine health for ${reason.ageSec}s (state ${reason.state})"
-        is TeardownReason.GatewayLost -> "gateway not responding for ${reason.ageSec}s"
+            if (reason.detail.isNullOrBlank()) "引擎数据转发失败"
+            else "引擎数据转发失败: ${reason.detail}"
+        is TeardownReason.HealthStale -> "引擎已 ${reason.ageSec}s 未更新运行状态（${reason.state}）"
+        is TeardownReason.GatewayLost -> "网关已 ${reason.ageSec}s 无响应"
     }
 }

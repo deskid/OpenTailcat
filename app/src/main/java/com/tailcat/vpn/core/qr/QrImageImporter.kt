@@ -16,9 +16,9 @@ object QrImageImporter {
     private const val MAX_SOURCE_DIMENSION = 16384
 
     suspend fun read(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {
-        require(uri.scheme == "content") { "The image must come from the image picker." }
+        require(uri.scheme == "content") { "请通过系统图片选择器选择图片。" }
         val stream = context.contentResolver.openInputStream(uri)
-            ?: throw IllegalArgumentException("Could not open the QR image.")
+            ?: throw IllegalArgumentException("无法打开二维码图片。")
         stream.use(::decode)
     }
 
@@ -28,14 +28,14 @@ object QrImageImporter {
         while (true) {
             val count = stream.read(buffer)
             if (count < 0) break
-            require(output.size() + count <= MAX_BYTES) { "QR image is too large (maximum 16 MB)." }
+            require(output.size() + count <= MAX_BYTES) { "二维码图片过大，最大支持 16 MB。" }
             output.write(buffer, 0, count)
         }
         val bytes = output.toByteArray()
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         require(bounds.outWidth in 1..MAX_SOURCE_DIMENSION && bounds.outHeight in 1..MAX_SOURCE_DIMENSION) {
-            "This file is not a supported image."
+            "不支持此图片格式。"
         }
         var sample = 1
         while (bounds.outWidth / sample > MAX_DIMENSION || bounds.outHeight / sample > MAX_DIMENSION) {
@@ -46,10 +46,10 @@ object QrImageImporter {
             inPreferredConfig = Bitmap.Config.ARGB_8888
         }
         val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-            ?: throw IllegalArgumentException("Could not decode the QR image.")
+            ?: throw IllegalArgumentException("无法解码二维码图片。")
         try {
             require(bitmap.width <= MAX_DIMENSION && bitmap.height <= MAX_DIMENSION) {
-                "QR image could not be resized safely."
+                "无法安全缩放二维码图片。"
             }
             val pixels = IntArray(bitmap.width * bitmap.height)
             bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)

@@ -94,10 +94,10 @@ class TokenParserTest {
         // No city names: the app cannot know them for a fetched DERP map
         // (the old table called region 6 "London" and 8 "Toronto").
         val cases = listOf(
-            1 to "DERP region 1",
-            6 to "DERP region 6",
-            8 to "DERP region 8",
-            302 to "DERP region 302"
+            1 to "DERP 中继区域 1",
+            6 to "DERP 中继区域 6",
+            8 to "DERP 中继区域 8",
+            302 to "DERP 中继区域 302"
         )
 
         for ((regionId, expectedName) in cases) {
@@ -115,7 +115,7 @@ class TokenParserTest {
             derpRegionId = 1,
             hasEmbeddedRegion = true
         )
-        assertEquals("Embedded DERP map", embedded.regionDisplayName)
+        assertEquals("内嵌 DERP 中继配置", embedded.regionDisplayName)
     }
 
     @Test
@@ -145,7 +145,7 @@ class TokenParserTest {
     fun testRejectsLoopbackDerpEndpoint() {
         val parsed = TokenParser.parse(LOOPBACK_DERP_TOKEN)
         assertEquals(TokenClassification.INVALID, parsed.classification)
-        assertTrue(parsed.errorMessage!!.contains("loopback"))
+        assertTrue(parsed.errorMessage!!.contains("回环"))
         assertFalse(parsed.isConnectable)
     }
 
@@ -153,7 +153,7 @@ class TokenParserTest {
     fun testRejectsLinkLocalDerpEndpoint() {
         val parsed = TokenParser.parse(LINK_LOCAL_DERP_TOKEN)
         assertEquals(TokenClassification.INVALID, parsed.classification)
-        assertTrue(parsed.errorMessage!!.contains("link-local"))
+        assertTrue(parsed.errorMessage!!.contains("链路本地"))
         assertFalse(parsed.isConnectable)
     }
 
@@ -188,7 +188,7 @@ class TokenParserTest {
                 com.tailcat.vpn.core.token.TokenErrorCode.ERR_WHITESPACE,
                 parsed.errorCode
             )
-            assertTrue(parsed.errorMessage!!.contains("pasting"))
+            assertTrue(parsed.errorMessage!!.contains("粘贴"))
             assertFalse(parsed.isConnectable)
             val state = TokenParser.validate(token)
             assertTrue(state is TokenValidationState.Invalid)

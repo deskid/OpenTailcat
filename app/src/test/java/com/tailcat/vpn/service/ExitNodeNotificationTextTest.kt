@@ -43,21 +43,21 @@ class ExitNodeNotificationTextTest {
 
     @Test
     fun describesAnEmptyShare() {
-        assertEquals("no devices · 0 B · 1 h 0 min left", ExitNodeNotificationText.sharingText(stats(), now))
+        assertEquals("暂无设备，0 B，剩余 1 小时 0 分钟", ExitNodeNotificationText.sharingText(stats(), now))
     }
 
     @Test
     fun countsOnlyDevicesWithOpenFlows() {
-        assertEquals("1 device · 1.5 kB · 59 min left",
+        assertEquals("1 台设备，1.5 kB，剩余 59 分钟",
             ExitNodeNotificationText.sharingText(stats(activeGuests = 1, bytes = 1500, expiresIn = 3599), now))
-        assertEquals("3 devices · 0 B · 1 h 0 min left",
+        assertEquals("3 台设备，0 B，剩余 1 小时 0 分钟",
             ExitNodeNotificationText.sharingText(stats(activeGuests = 3), now))
     }
 
     @Test
     fun aWaitingRequestTakesPriorityOverTheDeviceCount() {
         val text = ExitNodeNotificationText.sharingText(stats(pending = 2, activeGuests = 1), now)
-        assertEquals("2 waiting for approval · 0 B · 1 h 0 min left", text)
+        assertEquals("2 台设备待批准，0 B，剩余 1 小时 0 分钟", text)
     }
 
     @Test
@@ -70,16 +70,16 @@ class ExitNodeNotificationTextTest {
 
     @Test
     fun aShareWithoutATimeLimitSaysSoInsteadOfACountdown() {
-        assertEquals("1 device · 0 B · no time limit",
+        assertEquals("1 台设备，0 B，不限时",
             ExitNodeNotificationText.sharingText(stats(activeGuests = 1, expiresIn = null), now))
     }
 
     @Test
     fun timeLeftNeverGoesNegative() {
-        assertEquals("0 s", ExitNodeNotificationText.formatLeft(-30))
-        assertEquals("45 s", ExitNodeNotificationText.formatLeft(45))
-        assertEquals("2 min", ExitNodeNotificationText.formatLeft(120))
-        assertEquals("1 h 1 min", ExitNodeNotificationText.formatLeft(3660))
+        assertEquals("0 秒", ExitNodeNotificationText.formatLeft(-30))
+        assertEquals("45 秒", ExitNodeNotificationText.formatLeft(45))
+        assertEquals("2 分钟", ExitNodeNotificationText.formatLeft(120))
+        assertEquals("1 小时 1 分钟", ExitNodeNotificationText.formatLeft(3660))
     }
 
     @Test
